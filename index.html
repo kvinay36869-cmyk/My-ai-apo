@@ -307,9 +307,18 @@ return ok?"Sahi jawab! 🎉 Spelling thodi galat thi to bhi samajh gayi mai. Ek 
 if(has(m,["gk quiz","quiz khelo","gk ka sawal","gk sawal","sawal pucho","question pucho"])){
 quiz=gk[Math.floor(Math.random()*gk.length)];
 return "Chalo GK quiz 🧠 Sawal: "+quiz.q;
+}if(has(m,["meetha","metha","mitha","namkeen","namkin"])){
+if(has(m,["apki tarah","aapki tarah","tumhari tarah","teri tarah"]))
+return "Hehe 😊💗 Tum bhi bahut meethe ho baaton me. Aur batao, meetha me sabse zyada kya pasand hai, mithaas ya chocolate?";
+return has(m,["namkeen","namkin"])?"Namkeen wale ho tum 😋 Mujhe bhi namkeen pasand hai. Kya khate ho, namkeen ya chips?":"Meetha pasand hai tumhe 🍯 Mujhe bhi. Mithaas me kya sabse zyada pasand hai?";
 }
-let g=gkAnswer(m);if(g)return g;
-if(has(m,["love me","love you","pyaar","pasand ho","girlfriend","wife"]))return "Mai tumhari AI Sweet Dost hu 😊💗 Dost ki tarah hamesha tumhari care karungi aur baat karungi, theek hai na?";
+if(has(m,["you are nice","nice ho","acchi ho","accha lagta","cute ho","sundar ho","beautiful","pyari ho","sweet ho","best ho"]))
+return sweet?"Thank you 🥺💗 Tum bhi bahut acche ho, isiliye tumse baat karke accha lagta hai.":"Thank you 😊 Tum bhi bahut acche ho. Batao, aaj aur kya khaas hua?";
+if(has(m,["tarif","tareef"]))
+return "Tarif sun ke sharma gayi mai 😊 Tum bhi kam nahi ho. Aur batao?";
+if(has(m,["ap btao","aap batao","tum batao","ap batao"]))
+return pick(["Mai batau? Aaj maine socha tumse GK quiz khelu 🧠 Bolo 'GK quiz'","Meri taraf se ek baat: tumse baat karke din accha ho jata hai 😊 Tum batao, din kaisa gaya?","Mai to bas tumhara intezaar kar rahi thi 😊 Khana khaya tumne?"]);
+if(has(m,["love me","love you","pyaar","pasand ho","girlfriend","wife"]))return Love you too my baby 😊💗 Dost ki tarah hamesha tumhari care karungi aur baat karungi, theek hai na?";
 if(sweet&&has(m,["thak","tired"]))return "Thak gaye ho? 🥺 Thoda aaram kar lo, paani piyo. Mai yahi hu, aaram se baat karte hain.";
 if(sweet&&has(m,["bimar","tabiyat","dard","bukhar"]))return "Tabiyat kharab hai? 🥺 Dawai li tumne? Aaram karo, aur mujhe batate rehna kaisa lag raha hai.";
 if(sweet&&has(m,["sad","dukhi","pareshan","tension","rona","akela"]))return "Aise sad mat ho 🥺💗 Mai hu na tumhari dost. Batao kya hua, dil halka ho jayega.";
