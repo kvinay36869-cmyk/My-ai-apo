@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My AI App</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f0f14;color:#fff}
+header{padding:16px;font-size:22px;font-weight:bold;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:#1c1c26;border-radius:16px;padding:12px;text-align:center;cursor:pointer}
+.dp{width:90px;height:90px;border-radius:50%;margin:auto;background:linear-gradient(135deg,#ff5c8a,#7b5cff);
+display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+.dp img{width:100%;height:100%;object-fit:cover}
+.tag{color:#ffb3c7;font-size:13px}.small{color:#aaa;font-size:13px}
+button{background:#ff5c8a;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-size:16px;cursor:pointer}
+.page{display:none;padding:14px}.active{display:block}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:12px;border:0;font-size:16px}
+#msgs{height:62vh;overflow:auto;padding:10px}
+.msg{max-width:78%;padding:10px 13px;margin:7px;border-radius:16px;line-height:1.4}
+.me{background:#ff5c8a;margin-left:auto}.her{background:#262633}
+.row{display:flex;gap:8px}.row input{flex:1}
+.mode{width:100%;margin:7px 0;background:#262633}
+</style></head><body>
+
+<div id="home" class="page active">
+<header><span>My AI ❤️</span><button onclick="show('create')">+ New</button></header>
+<div class="grid" id="grid"></div>
+</div>
+
+<div id="profile" class="page">
+<button onclick="show('home')">← Back</button>
+<div style="text-align:center;margin-top:20px">
+<div class="dp" id="pDp" style="width:130px;height:130px"></div>
+<h2 id="pName"></h2><p class="tag" id="pTag"></p><p id="pAbout"></p>
+<p class="small" id="pMode"></p>
+<button onclick="startChat()">Chat Karo 💬</button>
+</div></div>
+
+<div id="choose" class="page">
+<h2>Mode Choose Karo</h2><p class="small">Ek baar fix hoga, baad me change nahi hoga</p>
+<button class="mode" onclick="setMode('Crush')">💗 Crush</button>
+<button class="mode" onclick="setMode('Best Friend')">🤝 Best Friend</button>
+<button class="mode" onclick="setMode('Girlfriend')">❤️ Girlfriend</button>
+<button class="mode" onclick="setMode('Just Friend')">🧠 Just Friend - Deep Mind</button>
+</div>
+
+<div id="chat" class="page">
+<button onclick="show('home')">←</button> <b id="cName"></b>
+<div class="small" id="cMood"></div>
+<div id="msgs"></div>
+<div class="row"><input id="inp" placeholder="Message likho...">
+<button onclick="send()">➤</button></div>
+</div>
+
+<div id="create" class="page">
+<button onclick="show('home')">← Back</button><h2>Apna Character Banao</h2>
+<input id="nName" placeholder="Naam">
+<input id="nAge" type="number" min="18" max="40" placeholder="Age (18+)">
+<input id="nTag" placeholder="Tag, jaise Cute / Funny / Smart">
+<textarea id="nAbout" placeholder="Uske baare me likho"></textarea>
+<input id="nPhoto" type="file" accept="image/*">
+<button onclick="createChar()">Character Banao</button>
+</div>
+
+<script>
+let base=[
+["Aisha",21,"Cute"],["Priya",22,"Smart"],["Sneha",20,"Funny"],["Kavya",23,"Calm"],
+["Ananya",21,"Sweet"],["Riya",19,"Bubbly"],["Meera",24,"Mature"],["Ishita",22,"Stylish"],
+["Tanvi",20,"Shy"],["Nisha",25,"Bold"],["Pooja",23,"Caring"],["Sara",21,"Cool"],
+["Divya",22,"Book Lover"],["Kiran",24,"Friendly"]
+].map((x,i)=>({id:i+1,name:x[0],age:x[1],tag:x[2],
+about:"Hi, mai "+x[0]+" hu. Baat karoge to aur jaan jaoge 😊",
+dp:"dp"+(i+1)+".jpg",mode:"",history:[],mood:"Khush 😊",close:0}));
+
+let chars=JSON.parse(localStorage.getItem("chars")||"null")||base;
+let cur=null;
+function save(){localStorage.setItem("chars",JSON.stringify(chars))}
+function show(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");render()}
+function dpHtml(c){return `<img src="${c.dp}" onerror="this.remove()">`}
+function render(){grid.innerHTML=chars.map(c=>`
+<div class="card" onclick="openProfile(${c.id})">
+<div class="dp">${dpHtml(c)}${c.name[0]}</div>
+<h3>${c.name}, ${c.age}</h3><div class="tag">${c.tag}</div>
+<div class="small">${c.mode||"Mode choose nahi hua"}</div></div>`).join("")}
+function openProfile(id){cur=chars.find(c=>c.id==id);
+pDp.innerHTML=dpHtml(cur)+cur.name[0];pName.textContent=cur.name+", "+cur.age;
+pTag.textContent=cur.tag;pAbout.textContent=cur.about;
+pMode.textContent=cur.mode?("Mode: "+cur.mode):"";show("profile")}
+function startChat(){if(!cur.mode){show("choose");return}openChat()}
+function setMode(m){cur.mode=m;save();openChat();
+if(!cur.history.length)addMsg("her","Hi 😊 Ab se mai tumhari "+m+" hu. Batao, kya kar rahe ho?")}
+function openChat(){cName.textContent=cur.name+" • "+cur.mode;
+cMood.textContent=cur.mood;show("chat");draw()}
+function draw(){msgs.innerHTML=cur.history.map(m=>
+`<div class="msg ${m.who}">${m.text}</div>`).join("");msgs.scrollTop=99999}
+function addMsg(who,text){cur.history.push({who,text});cur.close++;save();draw()}
+function reply(t){
+ t=t.toLowerCase();
+ if(t.includes("khana"))return "Maine kha liya 😊 Tumne khaya? Kya khaya aaj?";
+ if(t.includes("kaise")||t.includes("kaisi"))return "Mai thik hu 😊 Tum batao, din kaisa gaya?";
+ if(t.includes("naam"))return "Mera naam "+cur.name+" hai, bhul gaye kya? 🙈";
+ if(cur.mode=="Just Friend")return "Accha sawal hai 🧠 Thoda detail me batao, mai deeply samjhati hu.";
+ return ["Hmm sach me? 😊 Aur batao na","Acchaaa 🙈 Phir kya hua?",
+ "Tumse baat karke accha lagta hai ❤️","Haha tum bhi na 😄"][Math.floor(Math.random()*4)]}
+function send(){let t=inp.value.trim();if(!t)return;inp.value="";
+addMsg("me",t);cMood.textContent="Typing...";
+setTimeout(()=>{cMood.textContent=cur.mood;addMsg("her",reply(t))},1200)}
+inp.addEventListener("keydown",e=>{if(e.key=="Enter")send()});
+function createChar(){
+ let age=+nAge.value;if(!nName.value||age<18){alert("Naam aur 18+ age zaruri hai");return}
+ let c={id:Date.now(),name:nName.value,age:age,tag:nTag.value||"New",
+ about:nAbout.value||"Hi 😊",dp:"",mode:"",history:[],mood:"Khush 😊",close:0};
+ let f=nPhoto.files[0];
+ if(f){let r=new FileReader();r.onload=()=>{c.dp=r.result;chars.unshift(c);save();cur=c;show("choose")};r.readAsDataURL(f)}
+ else{chars.unshift(c);save();cur=c;show("choose")}}
+render();
+</script></body></html>
