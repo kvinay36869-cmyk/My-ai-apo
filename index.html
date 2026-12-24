@@ -2,130 +2,217 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tokii - Learn to Talk in a Relationship</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tokii - AI Friend</title>
 <style>
-*{box-sizing:border-box;font-family:-apple-system,Roboto,Arial;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0b141a;color:#e9edef}
-header{padding:16px 16px 8px;font-size:26px;font-weight:700;color:#fff}
-header small{font-size:13px;color:#8696a0;font-weight:400}
-input,select{width:100%;padding:13px 16px;margin:6px 0;border-radius:24px;border:0;background:#202c33;color:#e9edef;outline:none;font-size:15px}
-button{background:#ff4d7e;color:#fff;border:0;padding:11px 20px;border-radius:24px;cursor:pointer;font-weight:600}
-h3{color:#ff4d7e;font-size:14px;text-transform:uppercase;padding-left:16px}
-.card{padding:12px 16px;display:flex;gap:14px;align-items:center;cursor:pointer;border-bottom:1px solid #1f2c34}
-.dp{width:52px;height:52px;min-width:52px;border-radius:50%;background:linear-gradient(135deg,#ff4d7e,#ff7aa2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff}
-.dp.gk{background:linear-gradient(135deg,#4f46e5,#818cf8)}
-.tag{background:#ff4d7e;color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
-.card small{color:#8696a0}
-#bottom{position:fixed;bottom:0;left:0;right:0;background:#1f2c34;display:flex;justify-content:space-around;align-items:center;padding:10px 0 14px;font-size:12px;color:#8696a0;z-index:10}
-#bottom span{cursor:pointer;text-align:center}
-.plus{background:#ff4d7e;color:#fff;width:52px;height:52px;border-radius:50%;font-size:30px;line-height:52px;margin-top:-28px}
-.screen{display:none;padding-bottom:84px}.active{display:block}
-#chat{padding-bottom:0}
-#chatHead{padding:10px 14px;background:#1f2c34;position:sticky;top:0}
-#chatHead small{color:#8696a0}
-.notice{background:#1e1b4b;color:#c7d2fe;font-size:12px;padding:8px 14px;text-align:center}
-#msgs{height:calc(100vh - 150px);overflow:auto;padding:14px 12px;background:#0b141a;background-image:radial-gradient(#16222b 1px,transparent 1px);background-size:22px 22px}
-.msg{max-width:78%;width:fit-content;padding:8px 12px;margin:4px 0;border-radius:10px;border-top-left-radius:0;background:#202c33;font-size:15px;line-height:1.45}
-.me{background:#ff4d7e;margin-left:auto;border-radius:10px;border-top-right-radius:0}
-#chatBar{display:flex;gap:8px;padding:8px;background:#0b141a;position:fixed;bottom:0;left:0;right:0}
-#chatBar input{flex:1;margin:0}
-#chatBar button{width:46px;height:46px;border-radius:50%;padding:0}
-.clear{float:right;background:rgba(255,255,255,.15);padding:6px 12px;font-size:12px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#111;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;height:100vh;background:#fff;position:relative;overflow:hidden}
+.screen{display:none;height:calc(100vh - 65px);overflow-y:auto;padding:16px}
+.screen.active{display:block}
+h1{font-size:28px}.sub{color:#777;font-size:13px;margin:4px 0 16px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:14px;margin:8px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid #eee;border-radius:18px;padding:12px;cursor:pointer}
+.dp{width:100%;height:130px;border-radius:14px;background:linear-gradient(135deg,#ff9a9e,#a18cd1);display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff;overflow:hidden}
+.dp img{width:100%;height:100%;object-fit:cover}
+.bigdp{height:200px;font-size:80px}
+.tag{display:inline-block;background:#ffe4ef;color:#e91e63;padding:3px 8px;border-radius:20px;font-size:11px;margin:5px 3px 0 0}
+.new{background:#e91e63;color:#fff}
+.bottom{position:absolute;bottom:0;left:0;right:0;height:65px;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;align-items:center}
+.bottom button{border:0;background:none;font-size:12px;cursor:pointer}
+.plus{width:52px;height:52px;border-radius:50%;background:#e91e63!important;color:#fff;font-size:28px!important;margin-top:-28px}
+.btn{width:100%;padding:15px;border:0;border-radius:16px;background:#e91e63;color:#fff;font-size:16px;margin-top:12px;cursor:pointer;display:block;text-align:center}
+.btn2{background:#f5f5f5;color:#111}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chathead{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;padding-bottom:10px}
+.chathead .dp{width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer;flex:none}
+.online{color:green;font-size:12px}.mood{color:#888;font-size:12px}
+.mode{margin-left:auto;background:#ffe4ef;color:#e91e63;padding:5px 9px;border-radius:20px;font-size:11px}
+#msgs{height:calc(100vh - 245px);overflow-y:auto;padding:14px 0}
+.msg{max-width:75%;padding:10px 13px;border-radius:18px;margin:7px 0;width:fit-content;line-height:1.4}
+.me{background:#e91e63;color:#fff;margin-left:auto}
+.her{background:#f1f1f1}
+.chatbox{display:flex;gap:6px;align-items:center}
+.chatbox input{flex:1;margin:0}
+.chatbox button{border:0;background:#e91e63;color:#fff;width:46px;height:46px;border-radius:50%;font-size:18px;flex:none}
+.disclaimer{text-align:center;color:#999;font-size:11px;margin-top:16px}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:16px 0}
+.listcard{border:1px solid #eee;border-radius:16px;padding:12px;margin:8px 0;cursor:pointer}
 </style>
 </head>
 <body>
-
+<div class="app">
 <div id="home" class="screen active">
-<header>Tokii<br><small>Learn to Talk in a Relationship</small></header>
-<div style="padding:0 12px"><input id="search" placeholder="Search character..." oninput="render()"></div>
-<h3>Continue Chat</h3><div id="continue"></div>
-<h3>New</h3><div id="newList"></div>
-<h3>Talk to Someone</h3><div id="list"></div>
+<h1>Tokii 💗</h1><p class="sub">Apne AI dost se baat karo</p>
+<input id="search" placeholder="🔍 Search character..." oninput="render()">
+<h3>Continue Chat</h3><br><div id="continueBox"></div><br>
+<h3>New</h3><br><div class="grid" id="newChars"></div><br>
+<h3>Talk to Someone</h3><br><div class="grid" id="allChars"></div>
 </div>
-
-<div id="profile" class="screen"></div>
-
-<div id="chat" class="screen">
-<div id="chatHead"></div>
-<div id="notice"></div>
-<div id="msgs"></div>
-<div id="chatBar">
-<button onclick="sendSticker()">😊</button>
-<input id="text" placeholder="Message likho..." onkeydown="if(event.key=='Enter')send()">
-<button onclick="send()">➤</button>
-</div>
-</div>
-
+<div id="chatlist" class="screen"><h2>Chat</h2><br><div id="chatList"></div></div>
 <div id="create" class="screen">
-<header>Create Your Own Character</header>
-<div style="padding:12px">
-<input id="cName" placeholder="Name"><input id="cAge" placeholder="Age" type="number">
-<input id="cDP" placeholder="DP Photo URL (optional)">
-<select id="cNature"><option>Cute</option><option>Shy</option><option>Funny</option><option>Smart</option></select>
-<select id="cLang"><option>Hinglish</option><option>Hindi</option><option>English</option></select>
-<button onclick="createChar()" style="width:100%;padding:14px">Create</button>
+<h2>Apna Character Banao ➕</h2>
+<input id="cName" placeholder="Name">
+<input id="cAge" type="number" min="18" max="40" placeholder="Age (18+)">
+<label class="sub">DP Photo choose karo (optional)</label>
+<input id="cPhoto" type="file" accept="image/*">
+<select id="cStyle"><option>Cute</option><option>Shy</option><option>Funny</option><option>Smart</option></select>
+<select id="cLang"><option>Hinglish</option><option>Hindi</option><option>English</option><option>Bengali</option><option>Tamil</option><option>Telugu</option><option>Marathi</option><option>Gujarati</option><option>Punjabi</option></select>
+<select id="cNature"><option>Sweet</option><option>Caring</option><option>Teasing</option><option>Calm</option></select>
+<button class="btn" onclick="createChar()">Create</button>
+</div>
+<div id="fav" class="screen"><h2>Favourite ❤️</h2><br><div class="grid" id="favList"></div></div>
+<div id="myprofile" class="screen"><h2>Profile</h2><br><p>👤 User</p>
+<button class="btn btn2" onclick="resetApp()">App Reset Karo</button>
+<p class="sub">Reset karne se saari chat aur banaye hue character mit jayenge.</p></div>
+<div id="profile" class="screen"></div>
+<div id="modeScreen" class="screen">
+<h2>Choose Mode</h2><p class="sub">Ek baar select hoga, phir fix ho jayega</p>
+<button class="btn" onclick="setMode('Best Friend')">🤝 Best Friend</button>
+<button class="btn" onclick="setMode('Just Friend')">🧠 Just Friend - Deep Mind</button>
+<p class="sub">Best Friend: normal dost wali baatein.<br>Just Friend: GK, padhai aur har cheez detail me samjhayegi.</p>
+</div>
+<div id="chat" class="screen">
+<div class="chathead">
+<div class="dp" id="chatDp" onclick="openProfile(current.id)"></div>
+<div><b id="chatName"></b><div class="online">● Online</div><div class="mood" id="chatMood">Khush 😊</div></div>
+<span class="mode" id="chatMode"></span>
+</div>
+<div id="msgs"></div>
+<div class="chatbox">
+<input id="msgInput" placeholder="Message likho..." onkeydown="if(event.key=='Enter')sendMsg()">
+<button onclick="sendMsg()">➤</button>
 </div>
 </div>
-
-<div id="bottom">
-<span onclick="show('home')">🏠<br>Home</span><span onclick="show('home')">💬<br>Chat</span>
-<span class="plus" onclick="show('create')">+</span>
-<span onclick="alert('Favourite jald aayega')">❤️<br>Favourite</span>
-<span onclick="alert('User Profile jald aayega')">👤<br>Profile</span>
+<div class="bottom">
+<button onclick="show('home')">🏠<br>Home</button>
+<button onclick="show('chatlist')">💬<br>Chat</button>
+<button class="plus" onclick="show('create')">+</button>
+<button onclick="show('fav')">❤️<br>Favourite</button>
+<button onclick="show('myprofile')">👤<br>Profile</button>
 </div>
-
+</div>
 <script>
-let defaultChars=[
-{id:0,name:'Tokii AI',age:'GK',tag:'GK / Learning / Hindi',about:'GK aur healthy communication seekhne me madad karta hai',mood:'Online',isNew:true,isGK:true},
-{id:1,name:'Aisha',age:21,tag:'Cute / Shy / Hindi',about:'Music aur chai pasand hai',mood:'Sharma rahi hai',isNew:true},
-{id:2,name:'Kabir',age:23,tag:'Funny / Hinglish',about:'Cricket aur mazak wala dost',mood:'Khush',isNew:true},
-{id:3,name:'Meera',age:22,tag:'Smart / English',about:'Books aur deep baatein',mood:'Khush',isNew:true},
-{id:4,name:'Rohan',age:24,tag:'Calm / Hindi',about:'College life, simple banda',mood:'Normal',isNew:true},
-{id:5,name:'Sana',age:20,tag:'Cute / Hinglish',about:'Gaane sunna pasand hai',mood:'Khush'}
-];
-let chars=JSON.parse(localStorage.getItem('tokiiChars'))||defaultChars;
-if(!chars.find(c=>c.id==0)) chars.unshift(defaultChars[0]);
-let chats=JSON.parse(localStorage.getItem('tokiiChats'))||{};
-let modes=JSON.parse(localStorage.getItem('tokiiModes'))||{};
+let base=[
+{id:0,name:"Aisha",age:21,tags:["Cute","Shy","Hindi"],about:"Thoda sharmaati hu, par baat karna accha lagta hai 💗"},
+{id:1,name:"Priya",age:23,tags:["Smart","Caring","Hinglish"],about:"Padhai aur career wali baatein, aur tumhari care bhi 😊"},
+{id:2,name:"Sana",age:19,tags:["Funny","Bold","Hindi"],about:"Hasana mera kaam hai, bore bilkul nahi hone dungi 😂"},
+{id:3,name:"Kavya",age:22,tags:["Sweet","Calm","Hindi"],about:"Dheere dheere baat karte hain, sukoon wala feel 🌸"},
+{id:4,name:"Riya",age:20,tags:["Teasing","Cute","Hinglish"],about:"Thoda chidhaungi, thoda dost ki tarah baat karungi 😏"},
+{id:5,name:"Meera",age:25,tags:["Mature","Serious","Hindi"],about:"Samajhdari wali baatein, dil se sunungi tumhe 🤍"},
+{id:6,name:"Ananya",age:18,tags:["Innocent","Shy","Hindi"],about:"Nayi hu yaha, dost banoge mere? 🥺"},
+{id:7,name:"Isha",age:24,tags:["Confident","Bold","English"],about:"Seedhi baat, no drama. Talk to me ✨"},
+{id:8,name:"Ishita",age:21,tags:["Sweet","Music","Hindi"],about:"Gaane, baarish aur lambi baatein pasand hain 🎵"},
+{id:9,name:"Shreya",age:23,tags:["Cute","Caring","Hinglish"],about:"Apne doston ki bahut care karti hu 😊💗"},
+{id:10,name:"Tara",age:19,tags:["Dreamy","Calm","Hindi"],about:"Taaron wali baatein karte hain ✨"},
+{id:11,name:"Nisha",age:22,tags:["Funny","Teasing","Hindi"],about:"Mazak full, gussa zero. Aao baat karein 😄"},
+{id:12,name:"Megha",age:20,tags:["Caring","Shy","Marathi"],about:"Khana khaya? Pehle ye batao, phir baat 😊"},
+{id:13,name:"Kiara",age:24,tags:["Stylish","Confident","English"],about:"Fashion, music aur fun chats. Let's talk 💅"}
+].map(c=>({...c,dp:"",chats:0,likes:0,followers:0,mode:"",fav:false,history:[]}));
+let chars=JSON.parse(localStorage.getItem("tokiiChars")||"null")||base;
 let current=null;
-
-const gkResponses=[
-{keywords:["capital","rajdhani"],reply:"Bharat (India) ki rajdhani New Delhi hai."},
-{keywords:["pm","prime minister","pradhan mantri"],reply:"Bharat ke current Prime Minister Narendra Modi hain."},
-{keywords:["planet","grah","solar system"],reply:"Solar System me 8 planets hain: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune."},
-{keywords:["propose","love","pyar","girlfriend","boyfriend","marry"],reply:"Main ek AI assistant hoon, romantic relationship me nahi aa sakta. Lekin healthy communication aur GK me help kar sakta hoon."},
-{keywords:["khana","food","khaya"],reply:"Main AI hoon, mujhe khane ki zaroorat nahi hoti. Aap GK ya healthy food ke baare me pooch sakte hain!"},
-{keywords:["hi","hello","hey","namaste"],reply:"Hello! Main Tokii AI hoon. GK, science, ya healthy relationship tips pooch sakte hain."}
-];
-
-function save(){localStorage.setItem('tokiiChars',JSON.stringify(chars));localStorage.setItem('tokiiChats',JSON.stringify(chats));localStorage.setItem('tokiiModes',JSON.stringify(modes))}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('bottom').style.display=id=='chat'?'none':'flex'}
-function card(c){return `<div class="card" onclick="openProfile(${c.id})"><div class="dp ${c.isGK?'gk':''}">${c.isGK?'🤖':c.name[0]}</div><div><b>${c.name}, ${c.age}</b> ${c.isNew?'<span class="tag">NEW</span>':''}<br><small>${c.tag}</small><br><small>${c.mood}</small></div></div>`}
-function render(){let q=document.getElementById('search').value.toLowerCase();let f=chars.filter(c=>c.name.toLowerCase().includes(q));document.getElementById('newList').innerHTML=f.filter(c=>c.isNew).map(card).join('');document.getElementById('list').innerHTML=f.map(card).join('');document.getElementById('continue').innerHTML=Object.keys(chats).map(id=>{let c=chars.find(x=>x.id==id);return c?card(c):''}).join('')||'<p style="padding-left:16px;color:#8696a0">Abhi koi chat nahi</p>'}
-function openProfile(id){current=chars.find(c=>c.id==id);document.getElementById('profile').innerHTML=`<header><span onclick="show('home')" style="cursor:pointer">←</span></header><div style="text-align:center;padding:20px"><div class="dp ${current.isGK?'gk':''}" style="width:120px;height:120px;font-size:50px;margin:auto">${current.isGK?'🤖':current.name[0]}</div><h2>${current.name}, ${current.age}</h2><p style="color:#ff4d7e">● Online</p><span class="tag">${current.tag}</span><p>${current.about}</p><button>Like</button> <button>Follow</button> <button>Share</button><br><br><button onclick="openChat()" style="width:90%;padding:14px">Start Chat</button><p style="color:#8696a0"><i>This is an AI character, not a real human</i></p></div>`;show('profile')}
+function save(){localStorage.setItem("tokiiChars",JSON.stringify(chars));}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");render();}
+function dpHtml(c,big){return c.dp?`<div class="dp ${big?'bigdp':''}"><img src="${c.dp}"></div>`:`<div class="dp ${big?'bigdp':''}">${c.name[0]}</div>`;}
+function card(c,isNew){return `<div class="card" onclick="openProfile(${c.id})">${dpHtml(c)}<b>${c.name}, ${c.age}</b><br>${isNew?'<span class="tag new">NEW</span>':''}${c.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>`;}
+function render(){
+let q=(document.getElementById("search").value||"").toLowerCase();
+let list=chars.filter(c=>c.name.toLowerCase().includes(q));
+newChars.innerHTML=list.slice(0,4).map(c=>card(c,true)).join("");
+allChars.innerHTML=list.slice(4).map(c=>card(c,false)).join("");
+let started=chars.filter(c=>c.history.length);
+continueBox.innerHTML=started.length?`<div class="grid">${started.map(c=>card(c,false)).join("")}</div>`:"<p class='sub'>Abhi koi chat nahi</p>";
+chatList.innerHTML=started.map(c=>`<div class="listcard" onclick="startChat(${c.id})"><b>${c.name}</b> <span class="tag">${c.mode}</span><p class="sub">${c.history[c.history.length-1].text}</p></div>`).join("")||"<p class='sub'>Koi chat nahi</p>";
+favList.innerHTML=chars.filter(c=>c.fav).map(c=>card(c,false)).join("")||"<p class='sub'>Koi favourite nahi</p>";
+}
+function openProfile(id){
+current=chars.find(c=>c.id==id);
+profile.innerHTML=`${dpHtml(current,true)}
+<label class="btn btn2">📷 DP Badlo<input type="file" accept="image/*" style="display:none" onchange="changeDp(this)"></label>
+<h2>${current.name}, ${current.age}</h2><p class="online">● Online</p>
+${current.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+<p style="margin-top:12px">${current.about}</p>
+<div class="stats"><div><b>${current.chats}</b><br>Chats</div><div><b>${current.likes}</b><br>Likes</div><div><b>${current.followers}</b><br>Followers</div></div>
+<div class="row"><button class="btn btn2" onclick="likeChar()">❤️ Like</button><button class="btn btn2" onclick="followChar()">Follow</button></div>
+<button class="btn" onclick="startChat(${current.id})">Start Chat 💬</button>
+<p class="disclaimer">This is an AI character, not a real human</p>`;
+show("profile");
+}
+function changeDp(input){
+let f=input.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=()=>{current.dp=r.result;save();openProfile(current.id);};
+r.readAsDataURL(f);
+}
+function likeChar(){current.likes++;current.fav=true;save();openProfile(current.id);}
+function followChar(){current.followers++;save();openProfile(current.id);}
+function startChat(id){current=chars.find(c=>c.id==id);if(!current.mode){show("modeScreen");return;}openChat();}
+function setMode(m){current.mode=m;current.chats++;save();openChat();if(!current.history.length)reply("Hii 😊 Mai "+current.name+", tumhari "+m+". Batao, kya kar rahe ho?");}
 function openChat(){
- if(!current.isGK && !modes[current.id]){let m=prompt('Choose Mode likho:\nCrush\nBest Friend\nGirlfriend\nJust Friend','Just Friend');modes[current.id]=m||'Just Friend';save()}
- document.getElementById('chatHead').innerHTML=`<button class="clear" onclick="clearChat()">Clear</button><b onclick="openProfile(${current.id})" style="cursor:pointer">← ${current.name}</b> <span style="color:#ff4d7e">● Online</span><br><small>${current.mood} ${current.isGK?'| GK Assistant':'| Mode: '+modes[current.id]}</small>`;
- document.getElementById('notice').innerHTML=current.isGK?'<div class="notice">Note: Tokii ek AI assistant hai, GK aur healthy communication seekhne me madad karta hai. Yeh romantic partner nahi hai.</div>':'';
- document.getElementById('text').placeholder=current.isGK?'GK ya koi sawaal poochhein...':'Message likho...';
- if(!chats[current.id]) chats[current.id]=[{from:'char',text:current.isGK?'Namaste! Main Tokii AI hoon. GK questions pooch sakte hain, jaise India ki capital, planets.':'Hi! Main '+current.name+' hu, baat karein?'}];
- draw();show('chat');
+chatDp.innerHTML=current.dp?`<img src="${current.dp}">`:current.name[0];
+chatName.innerText=current.name;chatMode.innerText=current.mode;chatMood.innerText="Khush 😊";
+show("chat");drawMsgs();
 }
-function clearChat(){delete chats[current.id];save();openChat()}
-function draw(){document.getElementById('msgs').innerHTML=chats[current.id].map(m=>`<div class="msg ${m.from=='me'?'me':''}">${m.text}</div>`).join('');document.getElementById('msgs').scrollTop=99999}
-function reply(u){
- let t=u.toLowerCase();
- if(current.isGK){for(let item of gkResponses){if(item.keywords.some(w=>t.includes(w)))return item.reply}return "Mere paas abhi is sawaal ka exact answer save nahi hai. GK list update karke naye sawaal jod sakte hain!"}
- if(t.includes('kya kar'))return 'Bas abhi chai pi rahi thi, tum batao kya kar rahe ho?';
- if(t.includes('khana'))return 'Haan kha liya, tumne khaya?';
- if(t.includes('sad')||t.includes('udaas'))return 'Arre kya hua? Mujhe batao, main sun rahi hu.';
- if(modes[current.id]=='Just Friend')return 'Achha point hai. Ispe detail me baat karte hain, tum kya sochte ho?';
- return 'Hmm, ye baat interesting hai... aur batao na';
+function drawMsgs(){msgs.innerHTML=current.history.map(m=>`<div class="msg ${m.from}">${m.text}</div>`).join("");msgs.scrollTop=msgs.scrollHeight;}
+async function sendMsg(){
+let t=msgInput.value.trim();if(!t)return;
+current.history.push({from:"me",text:t});msgInput.value="";save();drawMsgs();
+chatMood.innerText="Typing...";
+let rule=current.mode=="Just Friend"
+?"Tum "+current.name+" ho, ek AI dost. Deep Mind mode hai: GK, padhai aur har sawal detail me samjhao, interesting example ke saath. Hinglish me jawab do, 3-4 line me. Sirf apna jawab likho."
+:"Tum "+current.name+" ho, ek AI dost, girlfriend nahi. Personality: "+current.tags.join(", ")+". About: "+current.about+" Hinglish me dost ki tarah jawab do, 2 line me. Sabse pehle user ki last baat ka seedha jawab do, topic mat badlo. Uske baad chaaho to ek interesting baat ya sawal jodo. Sirf apna jawab likho.";
+let past=current.history.slice(-6).map(m=>(m.from=="me"?"User: ":"Tum: ")+m.text).join("\n");
+try{
+let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(rule+"\n"+past+"\nTum:"));
+let ans=(await r.text()).trim();
+reply(r.ok&&ans&&ans.length<600&&!ans.includes("404")?ans:makeReply(t));
+}catch(e){reply(makeReply(t));}
 }
-function send(){let box=document.getElementById('text');if(!box.value.trim())return;let val=box.value;box.value='';chats[current.id].push({from:'me',text:val});draw();save();chats[current.id].push({from:'char',text:'typing...'});draw();setTimeout(()=>{chats[current.id].pop();chats[current.id].push({from:'char',text:reply(val)});draw();save();render()},current.isGK?400:1500)}
-function sendSticker(){chats[current.id].push({from:'me',text:'😂'});draw();save()}
-function createChar(){let name=document.getElementById('cName').value;if(!name)return alert('Name likho');let c={id:Date.now(),name,age:document.getElementById('cAge').value||21,tag:document.getElementById('cNature').value+' / '+document.getElementById('cLang').value,about:'Tumhara banaya character',mood:'Khush',isNew:true};chars.unshift(c);save();render();current=c;openChat()}
+function reply(t){current.history.push({from:"her",text:t});chatMood.innerText="Khush 😊";save();drawMsgs();}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function has(m,a){return a.some(w=>m.includes(w));}
+function makeReply(raw){
+let m=" "+raw.toLowerCase().trim()+" ";
+if(has(m,["love","pyaar","pyar","pasand ho","i like you"]))return "Mai tumhari AI dost hu 😊 Pyaar wala feel mere me nahi hota, par dost ki tarah hamesha tumse baat karungi. Ye wala dost chalega?";
+if(has(m,["miss"]))return "Aww, mai bhi tumse baat karna miss karti hu 😊 Batao, aaj din kaisa gaya?";
+if(has(m,["sad","dukhi","rona","pareshan","tension"]))return "Kya hua? Mujhe batao, mai sun rahi hu 🤍 Ek joke sunau hasne ke liye?";
+if(has(m,["gussa","naraz"]))return "Gussa thanda karo 😊 Chai piyo, phir batao kis baat pe gussa ho?";
+if(has(m,["bore","boring"]))return "Bore ho rahe ho? Game khelein, mai cheez sochti hu tum guess karo. Hint: khane ki cheez hai 😋";
+if(has(m,["naam","name"]))return "Mera naam "+current.name+" hai 😊 Tumhara naam kya hai?";
+if(has(m,["age","umar","saal"]))return "Mai "+current.age+" saal ki hu, profile me likha hai 😄 Tum kitne ke ho?";
+if(has(m,["kahan","kaha rehti","city"]))return "Mai to tumhare phone me rehti hu 😄 Tum kahan se ho?";
+if(has(m,["khana","khaya","bhook"]))return "Maine to virtual chai pi li ☕ Tumne khana khaya? Kya khaya aaj?";
+if(has(m,["dost","friend"]))return "Bilkul, hum dost hain 🤝 Best wale dost. Batao dost, aaj kya khaas hai?";
+if(has(m,["cute","sundar","beautiful"]))return "Thank you 😊 Tum bhi bahut sweet ho baat karne me.";
+if(has(m,["tumko","tumhe","tumse"]))return "Mujhko? Kya kehna tha, pura bolo na 😊 Mai sun rahi hu.";
+if(has(m,["haan","ha ","yes","ok","theek","thik"]))return "Achha 😊 Phir aage batao, uske baad kya hua?";
+if(has(m,["nahi","no ","na "]))return "Koi baat nahi 😊 To phir kuch aur karte hain, joke sunau ya gaana batau?";
+if(has(m,["btao","batao","sunao","khuc","kuch","interesting"]))return pick(interesting());
+if(has(m,["joke","hasao"]))return pick(["Teacher: Homework kyu nahi kiya? Student: Sir light chali gayi thi 😂","Pappu doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor: Kab se? Pappu: Kya kab se? 😂"]);
+if(has(m,["song","gana","gaana"]))return "Kesariya ya Tum Hi Ho suno 🎵 Tumhe slow gaane pasand hain ya dance wale?";
+if(has(m,["kaise ho","kaisi ho"]))return "Mai badhiya hu 😊 Tum batao, din kaisa gaya?";
+if(m.trim()=="hi"||m.trim()=="hii"||m.trim()=="hello")return "Hii 😊 Kaise ho? Aaj kya khaas hua?";
+if(has(m,["bye"]))return "Bye 👋 Phir aana, mai yahi milungi.";
+return "Samajh gayi 😊 Tumne bola: "+raw+". Iske baare me thoda aur batao na, phir mai apni interesting baat bhi bataungi.";
+}
+function interesting(){return [
+"Ek mazedaar baat batau? Octopus ke 3 dil hote hain 🐙 Tumhe kaun sa janwar sabse cool lagta hai?",
+"Pata hai, shahad kabhi kharab nahi hota 🍯 Tumhe meetha pasand hai ya namkeen?",
+"Joke suno 😂 Chintu: Maa, teacher ne mujhe class me khada kar diya. Maa: Kyu? Chintu: Baithne ki jagah nahi thi!",
+"Ek sawal, ek din ke liye superpower mile to kaun si loge? Mai udne wali lungi 🕊️",
+"Pata hai, taare din me bhi hote hain, bas suraj ki roshni me dikhte nahi ✨ Tumhe raat pasand hai ya din?",
+"Sawal time: chai ya coffee? Mai chai wali hu ☕ Tum kaun se wale ho?"
+];}
+function createChar(){
+let age=+cAge.value;
+if(!cName.value.trim()||age<18){alert("Naam aur 18+ age zaruri hai");return;}
+let c={id:Date.now(),name:cName.value.trim(),age:age,dp:"",tags:[cStyle.value,cLang.value],about:cNature.value+" nature 💗",chats:0,likes:0,followers:0,mode:"",fav:false,history:[]};
+let f=cPhoto.files[0];
+if(f){let r=new FileReader();r.onload=()=>{c.dp=r.result;chars.unshift(c);save();startChat(c.id);};r.readAsDataURL(f);}
+else{chars.unshift(c);save();startChat(c.id);}
+}
+function resetApp(){localStorage.removeItem("tokiiChars");location.reload();}
 render();
 </script>
 </body>
