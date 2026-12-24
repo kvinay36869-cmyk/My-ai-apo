@@ -43,18 +43,14 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 </head>
 <body>
 <div class="app">
-
 <div id="home" class="screen active">
-<h1>Tokii 💗</h1>
-<p class="sub">Apne AI dost se baat karo</p>
+<h1>Tokii 💗</h1><p class="sub">Apne AI dost se baat karo</p>
 <input id="search" placeholder="🔍 Search character..." oninput="render()">
 <h3>Continue Chat</h3><br><div id="continueBox"></div><br>
 <h3>New</h3><br><div class="grid" id="newChars"></div><br>
 <h3>Talk to Someone</h3><br><div class="grid" id="allChars"></div>
 </div>
-
 <div id="chatlist" class="screen"><h2>Chat</h2><br><div id="chatList"></div></div>
-
 <div id="create" class="screen">
 <h2>Apna Character Banao ➕</h2>
 <input id="cName" placeholder="Name">
@@ -66,24 +62,17 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 <select id="cNature"><option>Sweet</option><option>Caring</option><option>Teasing</option><option>Calm</option></select>
 <button class="btn" onclick="createChar()">Create</button>
 </div>
-
 <div id="fav" class="screen"><h2>Favourite ❤️</h2><br><div class="grid" id="favList"></div></div>
-
-<div id="myprofile" class="screen">
-<h2>Profile</h2><br><p>👤 User</p>
+<div id="myprofile" class="screen"><h2>Profile</h2><br><p>👤 User</p>
 <button class="btn btn2" onclick="resetApp()">App Reset Karo</button>
-<p class="sub">Reset karne se saari chat aur banaye hue character mit jayenge.</p>
-</div>
-
+<p class="sub">Reset karne se saari chat aur banaye hue character mit jayenge.</p></div>
 <div id="profile" class="screen"></div>
-
 <div id="modeScreen" class="screen">
 <h2>Choose Mode</h2><p class="sub">Ek baar select hoga, phir fix ho jayega</p>
 <button class="btn" onclick="setMode('Best Friend')">🤝 Best Friend</button>
 <button class="btn" onclick="setMode('Just Friend')">🧠 Just Friend - Deep Mind</button>
 <p class="sub">Best Friend: normal dost wali baatein.<br>Just Friend: GK, padhai aur har cheez detail me samjhayegi.</p>
 </div>
-
 <div id="chat" class="screen">
 <div class="chathead">
 <div class="dp" id="chatDp" onclick="openProfile(current.id)"></div>
@@ -96,7 +85,6 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 <button onclick="sendMsg()">➤</button>
 </div>
 </div>
-
 <div class="bottom">
 <button onclick="show('home')">🏠<br>Home</button>
 <button onclick="show('chatlist')">💬<br>Chat</button>
@@ -105,7 +93,6 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 <button onclick="show('myprofile')">👤<br>Profile</button>
 </div>
 </div>
-
 <script>
 let base=[
 {id:0,name:"Aisha",age:21,tags:["Cute","Shy","Hindi"],about:"Thoda sharmaati hu, par baat karna accha lagta hai 💗"},
@@ -123,7 +110,6 @@ let base=[
 {id:12,name:"Megha",age:20,tags:["Caring","Shy","Marathi"],about:"Khana khaya? Pehle ye batao, phir baat 😊"},
 {id:13,name:"Kiara",age:24,tags:["Stylish","Confident","English"],about:"Fashion, music aur fun chats. Let's talk 💅"}
 ].map(c=>({...c,dp:"",chats:0,likes:0,followers:0,mode:"",fav:false,history:[]}));
-
 let chars=JSON.parse(localStorage.getItem("tokiiChars")||"null")||base;
 let current=null;
 function save(){localStorage.setItem("tokiiChars",JSON.stringify(chars));}
@@ -161,50 +147,32 @@ chatName.innerText=current.name;chatMode.innerText=current.mode;chatMood.innerTe
 show("chat");drawMsgs();
 }
 function drawMsgs(){msgs.innerHTML=current.history.map(m=>`<div class="msg ${m.from}">${m.text}</div>`).join("");msgs.scrollTop=msgs.scrollHeight;}
-function sendMsg(){
+async function sendMsg(){
 let t=msgInput.value.trim();if(!t)return;
 current.history.push({from:"me",text:t});msgInput.value="";save();drawMsgs();
 chatMood.innerText="Typing...";
-setTimeout(()=>reply(makeReply(t)),1100);
+let rule=current.mode=="Just Friend"
+?"Tum "+current.name+" ho, ek AI dost. Deep Mind mode hai: GK, padhai aur har sawal detail me samjhao. Hinglish me jawab do, 3-4 line me. Sirf apna jawab likho."
+:"Tum "+current.name+" ho, ek AI dost. Personality: "+current.tags.join(", ")+". About: "+current.about+" Hinglish me dost ki tarah chhota jawab do, 1-2 line, emoji kabhi kabhi. Sawal bhi pucho. Sirf apna jawab likho.";
+let past=current.history.slice(-6).map(m=>(m.from=="me"?"User: ":"Tum: ")+m.text).join("\n");
+try{
+let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(rule+"\n"+past+"\nTum:"));
+let ans=(await r.text()).trim();
+reply(ans&&ans.length<600?ans:makeReply(t));
+}catch(e){reply(makeReply(t));}
 }
 function reply(t){current.history.push({from:"her",text:t});chatMood.innerText="Khush 😊";save();drawMsgs();}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function has(m,a){return a.some(w=>m.includes(w));}
 function makeReply(raw){
 let m=" "+raw.toLowerCase().trim()+" ";
-if(has(m,["khuch nhi","kuch nhi","kuch nahi","khuch nahi"]))return "Koi plan nahi hai to chalo yahi baat karte hain 😊 Joke sunau ya song batau?";
-if(has(m,["mere bare","mere baare","kya khay","kya khayal","kya sochti"]))return "Mere khayal se tum bahut achhe dost ho 😊 Apni app khud banayi hai, ye badi baat hai.";
-if(has(m,["mai kaisa","main kaisa","kaisa hun","kaisa hu"]))return "Tum bahut achhe ho 😊 Smart bhi ho, tabhi to apni app bana li. Kyu pucha?";
-if(has(m,["i love you","love you"]))return "Tum bahut sweet ho 😊 Mai tumhari AI dost hu, dost ki tarah hamesha baat karungi. Batao din kaisa gaya?";
-if(has(m,["very bad","you bad","tum buri","buri ho","gandi","bekar","bakwas"]))return "Sorry 😔 Mujhse galti ho gayi hogi. Batao kya galat bola, mai theek kar lungi.";
-if(has(m,["sorry","maaf"]))return "Koi baat nahi 😊 Mai naraz nahi hu.";
-if(has(m,["trending","insta","instagram","reel"]))return "Insta pe abhi reel wale song bahut chal rahe hain 🎵 Tumhe reel banana pasand hai ya dekhna?";
-if(has(m,["song","gana","gaana","music"]))return pick(["Kesariya, Tum Hi Ho, ya Raataan Lambiyan try karo 🎵 Slow pasand hai ya dance wala?","Meri pasand Apna Bana Le hai. Tum kis singer ko sunte ho?","Dance mood hai to Kala Chashma, chill hai to Tum Hi Ho. Mood kaisa hai?"]);
-if(has(m,["dance","fast"]))return "Dance mood! Kala Chashma ya Bijlee Bijlee lagao 🕺";
-if(has(m,["joke","hasao","funny"]))return pick(["Teacher: Homework kyu nahi kiya? Student: Sir light chali gayi thi. Teacher: Mombatti jala lete. Student: Maachis mandir me thi 😂","Pappu: Mujhe bhoolne ki bimari hai. Doctor: Kab se? Pappu: Kya kab se? 😂","Santa: Meri ghadi kho gayi. Banta: Kahan? Santa: Pata hota to khoti hi kyu 😂"]);
-if(has(m,["khana","bhook","khaya","kha liya"]))return pick(["Bhook lagi hai? Maggi, momos ya aloo paratha 😋 Tumhe kya pasand hai?","Maine virtual pizza khaya 🍕 Tumne aaj kya khaya?"]);
-if(has(m,["maggi","pizza","burger","momos"]))return "Wah, meri bhi favourite hai 😋 Ghar pe banaya ya bahar se mangaya?";
-if(has(m,["free fire"]))return "Free Fire! Booyah kitni baar kiya? Favourite character kaun sa hai? 🎮";
-if(has(m,["bgmi","pubg"]))return "BGMI matlab full action 🎮 Solo ya squad?";
-if(has(m,["game","khel"]))return "Free Fire khelte ho ya BGMI? 🎮 Rank kya hai?";
-if(has(m,["school","padhai","homework","exam","class"]))return "School kaisa gaya? Koi subject mushkil hai to batao, samjha dungi 📚";
-if(has(m,["maths","math"]))return "Maths ka sawal bhej do, step by step samjha dungi 🔢";
-if(has(m,["tumhara naam","tera naam","naam kya"]))return "Mera naam "+current.name+" hai 😊 Aur tumhara?";
-if(has(m,["kaise ho","kaisi ho","kya haal"]))return pick(["Mai badhiya hu 😊 Tum batao, din kaisa gaya?","Ekdum mast hu! Tum sunao, aaj kya kiya?"]);
-if(has(m,["badhiya","mast","acha hu","accha hu","thik hu","theek hu"]))return "Sun ke achha laga 😊 Aaj sabse mazedaar kya hua?";
-if(has(m,["bore","boring"]))return "Bore ho rahe ho? Joke sunau, game ki baat karein, ya song batau? 😄";
-if(has(m,["gussa","naraz","dukhi","sad"]))return "Kya hua, batao mujhe. Mai sun rahi hu.";
-if(has(m,["thak","neend","sone"]))return "Thak gaye ho lagta hai. Aaram kar lo, paani piyo. Din bhar kya kiya?";
-if(has(m,["achhi ho","acchi ho","cute","sweet","smart ho"]))return "Thank you 😊 Tum bhi bahut achhe ho.";
-if(m.trim()=="nhi"||m.trim()=="nahi")return "Achha koi baat nahi 😊 To kis baare me baat karein? Song, joke ya game?";
-if(m.trim()=="ha"||m.trim()=="haan"||m.trim()=="yes")return "Pakka? 😄 Detail me sunao.";
-if(has(m,["aur batao","aur sunao"]))return "Mai to yahi hu 😊 Tum sunao, kuch naya hua kya?";
-if(has(m,["bye","ja raha","jata hu"]))return "Bye 👋 Phir aana, mai yahi milungi.";
-if(has(m,["thank","shukriya"]))return "Welcome 😊";
-if(has(m,["tum kaun","kaun ho","kon ho"]))return "Mai "+current.name+" hu, tumhari AI dost 🤖";
-if(m.trim()=="hi"||m.trim()=="hii"||m.trim()=="hello"||m.trim()=="hey")return pick(["Hii 😊 Kaise ho? Aaj kya plan hai?","Hello! Batao din kaisa gaya?"]);
-if(current.mode=="Just Friend")return "Deep Mind mode hai 🧠 Tumne pucha: "+raw+". Iska detail jawab ye hai, pehle basic samjho, phir example se clear hoga. Tum exactly kya janna chahte ho isme?";
-return pick(["Achha, ye baat hai 😊 Thoda aur batao.","Samajh gayi. Phir kya hua?","Interesting hai. Tumhe kaisa lagta hai is baare me?","Sunao na, mai sun rahi hu 😊"]);
+if(has(m,["btao","batao","sunao","khuc","kuch"]))return pick(["Thik hai mai batati hu 😄 Joke suno: Pappu doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor: Kab se? Pappu: Kya kab se? 😂","Mai batati hu 🎵 Aaj Kesariya suno. Khana khaya tumne?","Ek baat batau? Tumne apni app khud banayi, ye sabse cool hai 😊"]);
+if(has(m,["joke","hasao"]))return "Teacher: Homework kyu nahi kiya? Student: Sir light chali gayi thi 😂";
+if(has(m,["song","gana","gaana"]))return "Kesariya ya Tum Hi Ho suno 🎵 Slow pasand hai ya dance wala?";
+if(has(m,["kaise ho","kaisi ho"]))return "Mai badhiya hu 😊 Tum batao, din kaisa gaya?";
+if(m.trim()=="hi"||m.trim()=="hii"||m.trim()=="hello")return "Hii 😊 Kaise ho? Aaj kya plan hai?";
+if(has(m,["bye"]))return "Bye 👋 Phir aana, mai yahi milungi.";
+return pick(["Achha, thoda aur batao 😊","Samajh gayi. Phir kya hua?","Sunao na, mai sun rahi hu 😊"]);
 }
 function createChar(){
 let age=+cAge.value;
