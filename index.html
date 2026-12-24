@@ -9,29 +9,29 @@
 body{margin:0;background:#0b141a;color:#e9edef}
 header{padding:16px 16px 8px;font-size:26px;font-weight:700;color:#fff}
 header small{font-size:13px;color:#8696a0;font-weight:400}
-input,select,textarea{width:100%;padding:13px 16px;margin:6px 0;border-radius:24px;border:0;background:#202c33;color:#e9edef;outline:none;font-size:15px}
-input::placeholder{color:#8696a0}
-button{background:#ff4d7e;color:#fff;border:0;padding:11px 20px;border-radius:24px;cursor:pointer;font-weight:600;font-size:14px}
-button:active{transform:scale(.96)}
-h3{color:#ff4d7e;font-size:14px;text-transform:uppercase;letter-spacing:.5px;padding-left:16px}
+input,select{width:100%;padding:13px 16px;margin:6px 0;border-radius:24px;border:0;background:#202c33;color:#e9edef;outline:none;font-size:15px}
+button{background:#ff4d7e;color:#fff;border:0;padding:11px 20px;border-radius:24px;cursor:pointer;font-weight:600}
+h3{color:#ff4d7e;font-size:14px;text-transform:uppercase;padding-left:16px}
 .card{padding:12px 16px;display:flex;gap:14px;align-items:center;cursor:pointer;border-bottom:1px solid #1f2c34}
-.card:active{background:#202c33}
-.dp{width:52px;height:52px;min-width:52px;border-radius:50%;background:linear-gradient(135deg,#ff4d7e,#ff7aa2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;object-fit:cover}
+.dp{width:52px;height:52px;min-width:52px;border-radius:50%;background:linear-gradient(135deg,#ff4d7e,#ff7aa2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff}
+.dp.gk{background:linear-gradient(135deg,#4f46e5,#818cf8)}
 .tag{background:#ff4d7e;color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
 .card small{color:#8696a0}
-#bottom{position:fixed;bottom:0;left:0;right:0;background:#1f2c34;display:flex;justify-content:space-around;align-items:center;padding:10px 0 14px;border-top:1px solid #2a3942;font-size:12px;color:#8696a0;z-index:10}
+#bottom{position:fixed;bottom:0;left:0;right:0;background:#1f2c34;display:flex;justify-content:space-around;align-items:center;padding:10px 0 14px;font-size:12px;color:#8696a0;z-index:10}
 #bottom span{cursor:pointer;text-align:center}
-.plus{background:#ff4d7e;color:#fff;width:52px;height:52px;border-radius:50%;font-size:30px;line-height:52px;margin-top:-28px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.plus{background:#ff4d7e;color:#fff;width:52px;height:52px;border-radius:50%;font-size:30px;line-height:52px;margin-top:-28px}
 .screen{display:none;padding-bottom:84px}.active{display:block}
 #chat{padding-bottom:0}
-#chatHead{padding:10px 14px;background:#1f2c34;position:sticky;top:0;z-index:5}
+#chatHead{padding:10px 14px;background:#1f2c34;position:sticky;top:0}
 #chatHead small{color:#8696a0}
-#msgs{height:calc(100vh - 128px);overflow:auto;padding:14px 12px;background:#0b141a;background-image:radial-gradient(#16222b 1px,transparent 1px);background-size:22px 22px}
-.msg{max-width:78%;width:fit-content;padding:8px 12px;margin:4px 0;border-radius:10px;border-top-left-radius:0;background:#202c33;font-size:15px;line-height:1.4}
+.notice{background:#1e1b4b;color:#c7d2fe;font-size:12px;padding:8px 14px;text-align:center}
+#msgs{height:calc(100vh - 150px);overflow:auto;padding:14px 12px;background:#0b141a;background-image:radial-gradient(#16222b 1px,transparent 1px);background-size:22px 22px}
+.msg{max-width:78%;width:fit-content;padding:8px 12px;margin:4px 0;border-radius:10px;border-top-left-radius:0;background:#202c33;font-size:15px;line-height:1.45}
 .me{background:#ff4d7e;margin-left:auto;border-radius:10px;border-top-right-radius:0}
-#chatBar{display:flex;gap:8px;padding:8px;background:#0b141a;align-items:center;position:fixed;bottom:0;left:0;right:0}
+#chatBar{display:flex;gap:8px;padding:8px;background:#0b141a;position:fixed;bottom:0;left:0;right:0}
 #chatBar input{flex:1;margin:0}
-#chatBar button{width:46px;height:46px;border-radius:50%;padding:0;font-size:18px}
+#chatBar button{width:46px;height:46px;border-radius:50%;padding:0}
+.clear{float:right;background:rgba(255,255,255,.15);padding:6px 12px;font-size:12px}
 </style>
 </head>
 <body>
@@ -48,6 +48,7 @@ h3{color:#ff4d7e;font-size:14px;text-transform:uppercase;letter-spacing:.5px;pad
 
 <div id="chat" class="screen">
 <div id="chatHead"></div>
+<div id="notice"></div>
 <div id="msgs"></div>
 <div id="chatBar">
 <button onclick="sendSticker()">😊</button>
@@ -59,8 +60,7 @@ h3{color:#ff4d7e;font-size:14px;text-transform:uppercase;letter-spacing:.5px;pad
 <div id="create" class="screen">
 <header>Create Your Own Character</header>
 <div style="padding:12px">
-<input id="cName" placeholder="Name">
-<input id="cAge" placeholder="Age" type="number">
+<input id="cName" placeholder="Name"><input id="cAge" placeholder="Age" type="number">
 <input id="cDP" placeholder="DP Photo URL (optional)">
 <select id="cNature"><option>Cute</option><option>Shy</option><option>Funny</option><option>Smart</option></select>
 <select id="cLang"><option>Hinglish</option><option>Hindi</option><option>English</option></select>
@@ -69,33 +69,61 @@ h3{color:#ff4d7e;font-size:14px;text-transform:uppercase;letter-spacing:.5px;pad
 </div>
 
 <div id="bottom">
-<span onclick="show('home')">🏠<br>Home</span>
-<span onclick="show('home')">💬<br>Chat</span>
+<span onclick="show('home')">🏠<br>Home</span><span onclick="show('home')">💬<br>Chat</span>
 <span class="plus" onclick="show('create')">+</span>
 <span onclick="alert('Favourite jald aayega')">❤️<br>Favourite</span>
 <span onclick="alert('User Profile jald aayega')">👤<br>Profile</span>
 </div>
 
 <script>
-let chars=JSON.parse(localStorage.getItem('tokiiChars'))||[
+let defaultChars=[
+{id:0,name:'Tokii AI',age:'GK',tag:'GK / Learning / Hindi',about:'GK aur healthy communication seekhne me madad karta hai',mood:'Online',isNew:true,isGK:true},
 {id:1,name:'Aisha',age:21,tag:'Cute / Shy / Hindi',about:'Music aur chai pasand hai',mood:'Sharma rahi hai',isNew:true},
 {id:2,name:'Kabir',age:23,tag:'Funny / Hinglish',about:'Cricket aur mazak wala dost',mood:'Khush',isNew:true},
 {id:3,name:'Meera',age:22,tag:'Smart / English',about:'Books aur deep baatein',mood:'Khush',isNew:true},
 {id:4,name:'Rohan',age:24,tag:'Calm / Hindi',about:'College life, simple banda',mood:'Normal',isNew:true},
 {id:5,name:'Sana',age:20,tag:'Cute / Hinglish',about:'Gaane sunna pasand hai',mood:'Khush'}
 ];
+let chars=JSON.parse(localStorage.getItem('tokiiChars'))||defaultChars;
+if(!chars.find(c=>c.id==0)) chars.unshift(defaultChars[0]);
 let chats=JSON.parse(localStorage.getItem('tokiiChats'))||{};
 let modes=JSON.parse(localStorage.getItem('tokiiModes'))||{};
 let current=null;
+
+const gkResponses=[
+{keywords:["capital","rajdhani"],reply:"Bharat (India) ki rajdhani New Delhi hai."},
+{keywords:["pm","prime minister","pradhan mantri"],reply:"Bharat ke current Prime Minister Narendra Modi hain."},
+{keywords:["planet","grah","solar system"],reply:"Solar System me 8 planets hain: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune."},
+{keywords:["propose","love","pyar","girlfriend","boyfriend","marry"],reply:"Main ek AI assistant hoon, romantic relationship me nahi aa sakta. Lekin healthy communication aur GK me help kar sakta hoon."},
+{keywords:["khana","food","khaya"],reply:"Main AI hoon, mujhe khane ki zaroorat nahi hoti. Aap GK ya healthy food ke baare me pooch sakte hain!"},
+{keywords:["hi","hello","hey","namaste"],reply:"Hello! Main Tokii AI hoon. GK, science, ya healthy relationship tips pooch sakte hain."}
+];
+
 function save(){localStorage.setItem('tokiiChars',JSON.stringify(chars));localStorage.setItem('tokiiChats',JSON.stringify(chats));localStorage.setItem('tokiiModes',JSON.stringify(modes))}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('bottom').style.display=id=='chat'?'none':'flex'}
-function card(c){return `<div class="card" onclick="openProfile(${c.id})"><div class="dp">${c.name[0]}</div><div><b>${c.name}, ${c.age}</b> ${c.isNew?'<span class="tag">NEW</span>':''}<br><small>${c.tag}</small><br><small>${c.mood}</small></div></div>`}
+function card(c){return `<div class="card" onclick="openProfile(${c.id})"><div class="dp ${c.isGK?'gk':''}">${c.isGK?'🤖':c.name[0]}</div><div><b>${c.name}, ${c.age}</b> ${c.isNew?'<span class="tag">NEW</span>':''}<br><small>${c.tag}</small><br><small>${c.mood}</small></div></div>`}
 function render(){let q=document.getElementById('search').value.toLowerCase();let f=chars.filter(c=>c.name.toLowerCase().includes(q));document.getElementById('newList').innerHTML=f.filter(c=>c.isNew).map(card).join('');document.getElementById('list').innerHTML=f.map(card).join('');document.getElementById('continue').innerHTML=Object.keys(chats).map(id=>{let c=chars.find(x=>x.id==id);return c?card(c):''}).join('')||'<p style="padding-left:16px;color:#8696a0">Abhi koi chat nahi</p>'}
-function openProfile(id){current=chars.find(c=>c.id==id);document.getElementById('profile').innerHTML=`<header><span onclick="show('home')" style="cursor:pointer">←</span></header><div style="text-align:center;padding:20px"><div class="dp" style="width:120px;height:120px;font-size:50px;margin:auto">${current.name[0]}</div><h2>${current.name}, ${current.age}</h2><p style="color:#ff4d7e">● Online</p><span class="tag">${current.tag}</span><p>${current.about}</p><p style="color:#8696a0">Chats: ${100+current.id*37} | Likes: ${500+current.id*91} | Followers: ${1000+current.id*123}</p><button>Like</button> <button>Follow</button> <button>Share</button><br><br><button onclick="openChat()" style="width:90%;padding:14px">Start Chat</button><p style="color:#8696a0"><i>This is an AI character, not a real human</i></p></div>`;show('profile')}
-function openChat(){if(!modes[current.id]){let m=prompt('Choose Mode likho:\nCrush\nBest Friend\nGirlfriend\nJust Friend','Just Friend');modes[current.id]=m||'Just Friend';save()}document.getElementById('chatHead').innerHTML=`<b onclick="openProfile(${current.id})" style="cursor:pointer">← ${current.name}</b> <span style="color:#ff4d7e">● Online</span><br><small>${current.mood} | Mode: ${modes[current.id]}</small>`;if(!chats[current.id])chats[current.id]=[{from:'char',text:'Hi! Main '+current.name+' hu, baat karein?'}];draw();show('chat')}
+function openProfile(id){current=chars.find(c=>c.id==id);document.getElementById('profile').innerHTML=`<header><span onclick="show('home')" style="cursor:pointer">←</span></header><div style="text-align:center;padding:20px"><div class="dp ${current.isGK?'gk':''}" style="width:120px;height:120px;font-size:50px;margin:auto">${current.isGK?'🤖':current.name[0]}</div><h2>${current.name}, ${current.age}</h2><p style="color:#ff4d7e">● Online</p><span class="tag">${current.tag}</span><p>${current.about}</p><button>Like</button> <button>Follow</button> <button>Share</button><br><br><button onclick="openChat()" style="width:90%;padding:14px">Start Chat</button><p style="color:#8696a0"><i>This is an AI character, not a real human</i></p></div>`;show('profile')}
+function openChat(){
+ if(!current.isGK && !modes[current.id]){let m=prompt('Choose Mode likho:\nCrush\nBest Friend\nGirlfriend\nJust Friend','Just Friend');modes[current.id]=m||'Just Friend';save()}
+ document.getElementById('chatHead').innerHTML=`<button class="clear" onclick="clearChat()">Clear</button><b onclick="openProfile(${current.id})" style="cursor:pointer">← ${current.name}</b> <span style="color:#ff4d7e">● Online</span><br><small>${current.mood} ${current.isGK?'| GK Assistant':'| Mode: '+modes[current.id]}</small>`;
+ document.getElementById('notice').innerHTML=current.isGK?'<div class="notice">Note: Tokii ek AI assistant hai, GK aur healthy communication seekhne me madad karta hai. Yeh romantic partner nahi hai.</div>':'';
+ document.getElementById('text').placeholder=current.isGK?'GK ya koi sawaal poochhein...':'Message likho...';
+ if(!chats[current.id]) chats[current.id]=[{from:'char',text:current.isGK?'Namaste! Main Tokii AI hoon. GK questions pooch sakte hain, jaise India ki capital, planets.':'Hi! Main '+current.name+' hu, baat karein?'}];
+ draw();show('chat');
+}
+function clearChat(){delete chats[current.id];save();openChat()}
 function draw(){document.getElementById('msgs').innerHTML=chats[current.id].map(m=>`<div class="msg ${m.from=='me'?'me':''}">${m.text}</div>`).join('');document.getElementById('msgs').scrollTop=99999}
-function reply(u){let t=u.toLowerCase();if(t.includes('kya kar'))return 'Bas abhi chai pi rahi thi, tum batao kya kar rahe ho?';if(t.includes('khana'))return 'Haan kha liya, tumne khaya?';if(t.includes('sad')||t.includes('udaas'))return 'Arre kya hua? Mujhe batao, main sun rahi hu.';if(modes[current.id]=='Just Friend')return 'Achha point hai. Ispe detail me baat karte hain, tum kya sochte ho?';return 'Hmm, ye baat interesting hai... aur batao na'}
-function send(){let box=document.getElementById('text');if(!box.value.trim())return;let val=box.value;box.value='';chats[current.id].push({from:'me',text:val});draw();save();chats[current.id].push({from:'char',text:'typing...'});draw();setTimeout(()=>{chats[current.id].pop();chats[current.id].push({from:'char',text:reply(val)});draw();save();render()},1500)}
+function reply(u){
+ let t=u.toLowerCase();
+ if(current.isGK){for(let item of gkResponses){if(item.keywords.some(w=>t.includes(w)))return item.reply}return "Mere paas abhi is sawaal ka exact answer save nahi hai. GK list update karke naye sawaal jod sakte hain!"}
+ if(t.includes('kya kar'))return 'Bas abhi chai pi rahi thi, tum batao kya kar rahe ho?';
+ if(t.includes('khana'))return 'Haan kha liya, tumne khaya?';
+ if(t.includes('sad')||t.includes('udaas'))return 'Arre kya hua? Mujhe batao, main sun rahi hu.';
+ if(modes[current.id]=='Just Friend')return 'Achha point hai. Ispe detail me baat karte hain, tum kya sochte ho?';
+ return 'Hmm, ye baat interesting hai... aur batao na';
+}
+function send(){let box=document.getElementById('text');if(!box.value.trim())return;let val=box.value;box.value='';chats[current.id].push({from:'me',text:val});draw();save();chats[current.id].push({from:'char',text:'typing...'});draw();setTimeout(()=>{chats[current.id].pop();chats[current.id].push({from:'char',text:reply(val)});draw();save();render()},current.isGK?400:1500)}
 function sendSticker(){chats[current.id].push({from:'me',text:'😂'});draw();save()}
 function createChar(){let name=document.getElementById('cName').value;if(!name)return alert('Name likho');let c={id:Date.now(),name,age:document.getElementById('cAge').value||21,tag:document.getElementById('cNature').value+' / '+document.getElementById('cLang').value,about:'Tumhara banaya character',mood:'Khush',isNew:true};chars.unshift(c);save();render();current=c;openChat()}
 render();
