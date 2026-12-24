@@ -15,7 +15,7 @@ body{background:#111;display:flex;justify-content:center;color:var(--text)}
 #chat{padding:0;background:var(--chatbg)}
 h1{font-size:28px}.sub{color:var(--sub);font-size:13px;margin:4px 0 16px}
 .topbar{display:flex;justify-content:space-between;align-items:center}
-.modebtn{background:var(--card);color:var(--text);border:1px solid var(--border);padding:9px 13px;border-radius:20px;font-size:15px;cursor:pointer}
+.modebtn{border:0;background:var(--card);color:var(--text);border:1px solid var(--border);padding:9px 13px;border-radius:20px;font-size:15px;cursor:pointer}
 input,select{width:100%;padding:13px;border:1px solid var(--border);border-radius:14px;margin:8px 0;font-size:15px;background:var(--input);color:var(--text)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{border:1px solid var(--border);background:var(--card);border-radius:18px;padding:12px;cursor:pointer}
@@ -33,8 +33,8 @@ input,select{width:100%;padding:13px;border:1px solid var(--border);border-radiu
 .chathead{display:flex;align-items:center;gap:10px;background:var(--head);color:var(--headtext);padding:10px 12px}
 .chathead .dp{width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
 .back{border:0;background:none;color:var(--headtext);font-size:22px;cursor:pointer}
-.online{color:#25d366;font-size:12px}
-.chathead .mood{color:#cfe8df;font-size:12px}
+.online{color:#25d366;font-size:12px}.mood{color:var(--sub);font-size:12px}
+.chathead .mood{color:#cfe8df}
 .mode{margin-left:auto;background:rgba(255,255,255,.2);color:var(--headtext);padding:5px 9px;border-radius:20px;font-size:11px}
 #msgs{height:calc(100vh - 185px);overflow-y:auto;padding:14px 10px}
 .msg{max-width:78%;padding:8px 10px 5px;border-radius:8px;margin:5px 0;width:fit-content;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.15);font-size:15px}
@@ -132,31 +132,32 @@ let base=[
 {id:12,name:"Megha",age:20,tags:["Caring","Shy","Marathi"],about:"Khana khaya? Pehle ye batao, phir baat 😊"},
 {id:13,name:"Kiara",age:24,tags:["Stylish","Confident","English"],about:"Fashion, music aur fun chats. Let's talk 💅"}
 ].map(c=>({...c,dp:"",chats:0,likes:0,followers:0,mode:"",fav:false,history:[]}));
-let chars;
-try{chars=JSON.parse(localStorage.getItem("tokiiChars")||"null")||base;}catch(e){chars=base;}
-if(!Array.isArray(chars)||!chars.length)chars=base;
+let chars=JSON.parse(localStorage.getItem("tokiiChars")||"null")||base;
 let current=null,lastReply="",quiz=null;
 let gk=[
-{q:"Bharat ki rajdhani kya hai?",a:["delhi","new delhi"],ans:"New Delhi"},
+{q:"Bharat ki rajdhani kya hai?",a:["delhi","new delhi","nayi delhi"],ans:"New Delhi"},
 {q:"Bharat ke pehle PM kaun the?",a:["nehru","jawaharlal"],ans:"Pandit Jawaharlal Nehru"},
 {q:"Sabse bada grah kaun sa hai?",a:["jupiter","brihaspati"],ans:"Jupiter (Brihaspati)"},
 {q:"Paani ka formula kya hai?",a:["h2o"],ans:"H2O"},
 {q:"Taj Mahal kis sheher me hai?",a:["agra"],ans:"Agra"},
-{q:"Bharat ka rashtriya pashu kaun sa hai?",a:["tiger","bagh"],ans:"Tiger (Bagh)"},
+{q:"Bharat ka rashtriya pashu kaun sa hai?",a:["tiger","bagh","baagh"],ans:"Tiger (Bagh)"},
 {q:"Suraj ke sabse paas wala grah kaun sa hai?",a:["mercury","budh"],ans:"Mercury (Budh)"},
 {q:"Ek saal me kitne din hote hain?",a:["365"],ans:"365 din"},
 {q:"Bharat kab azaad hua tha? Saal batao.",a:["1947"],ans:"1947"},
-{q:"Duniya ka sabse bada mahasagar kaun sa hai?",a:["pacific","prashant"],ans:"Pacific Ocean"},
+{q:"Duniya ka sabse bada mahasagar kaun sa hai?",a:["pacific","prashant"],ans:"Pacific Ocean (Prashant Mahasagar)"},
 {q:"Manav shareer me kitni haddiyan hoti hain?",a:["206"],ans:"206"},
 {q:"Computer ka dimag kise kehte hain?",a:["cpu"],ans:"CPU"},
 {q:"Bharat ki sabse lambi nadi kaun si hai?",a:["ganga"],ans:"Ganga"},
 {q:"Laal grah kise kehte hain?",a:["mars","mangal"],ans:"Mars (Mangal)"},
-{q:"Olympic khel kitne saal me hote hain?",a:["4","char"],ans:"Har 4 saal me"}
+{q:"Olympic khel kitne saal me hote hain?",a:["4","char","chaar"],ans:"Har 4 saal me"}
 ];
 function clean(s){
 s=" "+s.toLowerCase().trim()+" ";
-let fix={bhrat:"bharat",bhart:"bharat",rajdhni:"rajdhani",rajdani:"rajdhani",khna:"khana",methha:"meetha",metha:"meetha",meetha:"meetha",mitha:"meetha",namkin:"namkeen",aka:"aapka",apka:"aapka",tumhra:"tumhara",nmm:"naam",nam:"naam",kyaa:"kya",haii:"hai",hie:"hai",quize:"quiz",kheloo:"khelo",sawl:"sawal",pani:"paani",bda:"bada",azad:"azaad",pyar:"pyaar",dukhee:"dukhi",naraj:"naraz",musik:"music",ganna:"gaana",crickt:"cricket",padhaai:"padhai",thakk:"thak",bimaar:"bimar",neendd:"neend",btao:"batao",dostt:"dost",frend:"friend",lov:"love",ap:"aap",acchi:"acchi"};
-s=s.replace(/[a-z0-9]+/g,w=>fix[w.replace(/(.)\1{2,}/g,"$1$1")]||w);
+let fix={bhrat:"bharat",bhart:"bharat",barat:"bharat",rajdhni:"rajdhani",rajdhani:"rajdhani",rajdani:"rajdhani",rajdhanee:"rajdhani",khna:"khana",khaana:"khana",khayaa:"khaya",khaliya:"kha liya",aka:"aapka",apka:"aapka",aapkaa:"aapka",tumhra:"tumhara",tumara:"tumhara",nmm:"naam",nam:"naam",naamm:"naam",kyaa:"kya",haii:"hai",hie:"hai",quize:"quiz",quizz:"quiz",kheloo:"khelo",sawl:"sawal",savaal:"sawal",gkk:"gk",pani:"paani",formulaa:"formula",grahh:"grah",bda:"bada",badda:"bada",chota:"chhota",pradhanmantri:"pradhan mantri",mantree:"mantri",rashtrpti:"rashtrapati",azad:"azaad",aazadi:"azaadi",missu:"miss",pyaar:"pyaar",pyar:"pyaar",sadhu:"sad",dukhee:"dukhi",gussaa:"gussa",naraj:"naraz",boree:"bore",musik:"music",ganna:"gaana",crickt:"cricket",padhaai:"padhai",kaisee:"kaise",kaisi:"kaisi",thakk:"thak",bimaar:"bimar",tabiyt:"tabiyat",neendd:"neend",subh:"subah",btao:"batao",bataoo:"batao",sunaoo:"sunao",dostt:"dost",frend:"friend",lov:"love",lovee:"love"};
+s=s.replace(/[a-z0-9]+/g,w=>{
+w=w.replace(/(.)\1{2,}/g,"$1$1");
+return fix[w]||w;
+});
 return s;
 }
 function dist(a,b){
@@ -168,43 +169,52 @@ return d[b.length][a.length];
 }
 function near(m,word){
 if(m.includes(word))return true;
-return m.trim().split(/\s+/).some(w=>w.length>=4&&word.length>=4&&dist(w,word)<=(word.length>6?2:1));
+let words=m.trim().split(/\s+/);
+return words.some(w=>w.length>=4&&word.length>=4&&dist(w,word)<= (word.length>6?2:1));
 }
 function has(m,a){return a.some(w=>m.includes(w)||w.split(" ").every(p=>near(m,p)));}
 function gkAnswer(m){
 let rules=[
-[["bharat ki rajdhani","india ki rajdhani"],"Bharat ki rajdhani New Delhi hai 🇮🇳"],
+[["bharat ki rajdhani","india ki rajdhani","india capital","bharat capital"],"Bharat ki rajdhani New Delhi hai 🇮🇳"],
 [["mp ki rajdhani","madhya pradesh ki rajdhani"],"Madhya Pradesh ki rajdhani Bhopal hai. Tum Indore se ho na? 😊"],
-[["up ki rajdhani"],"Uttar Pradesh ki rajdhani Lucknow hai."],
+[["up ki rajdhani","uttar pradesh ki rajdhani"],"Uttar Pradesh ki rajdhani Lucknow hai."],
 [["rajasthan ki rajdhani"],"Rajasthan ki rajdhani Jaipur hai, Pink City 🌸"],
 [["maharashtra ki rajdhani"],"Maharashtra ki rajdhani Mumbai hai."],
-[["pm kaun","pradhan mantri kaun"],"Bharat ke PM Narendra Modi hain."],
+[["pm kaun","pradhan mantri kaun","prime minister"],"Bharat ke PM Narendra Modi hain."],
 [["rashtrapati kaun","president kaun"],"Bharat ki Rashtrapati Droupadi Murmu hain."],
-[["pehle pm","first pm"],"Bharat ke pehle PM Pandit Jawaharlal Nehru the."],
-[["azaad kab","azaadi kab"],"Bharat 15 August 1947 ko azaad hua tha 🇮🇳"],
-[["gantantra","republic day"],"Gantantra Diwas 26 January ko manate hain."],
-[["samvidhan kisne"],"Samvidhan banane me Dr. B. R. Ambedkar ka sabse bada yogdan tha."],
-[["sabse bada grah"],"Sabse bada grah Jupiter (Brihaspati) hai 🪐"],
-[["sabse chhota grah"],"Sabse chhota grah Mercury (Budh) hai."],
-[["laal grah"],"Laal grah Mars (Mangal) ko kehte hain."],
-[["suraj ke sabse paas"],"Suraj ke sabse paas Mercury (Budh) hai."],
-[["kitne grah"],"Hamare solar system me 8 grah hain."],
-[["paani ka formula"],"Paani ka formula H2O hai 💧"],
+[["pehle pm","pahle pm","first pm"],"Bharat ke pehle PM Pandit Jawaharlal Nehru the."],
+[["azaad kab","azaadi kab","independence"],"Bharat 15 August 1947 ko azaad hua tha 🇮🇳"],
+[["gantantra","republic day"],"Gantantra Diwas 26 January ko manate hain, 1950 me samvidhan lagu hua tha."],
+[["samvidhan kisne","constitution kisne"],"Samvidhan banane me Dr. B. R. Ambedkar ka sabse bada yogdan tha."],
+[["sabse bada grah","largest planet"],"Sabse bada grah Jupiter (Brihaspati) hai 🪐"],
+[["sabse chhota grah","smallest planet"],"Sabse chhota grah Mercury (Budh) hai."],
+[["laal grah","red planet"],"Laal grah Mars (Mangal) ko kehte hain."],
+[["suraj ke sabse paas","closest planet"],"Suraj ke sabse paas Mercury (Budh) hai."],
+[["kitne grah","how many planets"],"Hamare solar system me 8 grah hain."],
+[["paani ka formula","water formula"],"Paani ka formula H2O hai 💧"],
+[["oxygen ka formula","oxygen symbol"],"Oxygen ka symbol O hai, aur hawa me lagbhag 21% oxygen hoti hai."],
 [["taj mahal"],"Taj Mahal Agra me hai, Shah Jahan ne banwaya tha."],
 [["rashtriya pashu"],"Bharat ka rashtriya pashu Tiger (Bagh) hai 🐅"],
-[["rashtriya pakshi"],"Bharat ka rashtriya pakshi Mor hai 🦚"],
-[["rashtriya phool"],"Bharat ka rashtriya phool Kamal hai 🪷"],
-[["sabse lambi nadi"],"Bharat ki sabse lambi nadi Ganga hai."],
-[["sabse uncha pahad","everest"],"Duniya ka sabse uncha pahad Mount Everest hai 🏔️"],
-[["sabse bada desh"],"Duniya ka sabse bada desh Russia hai."],
+[["rashtriya pakshi"],"Bharat ka rashtriya pakshi Mor (Peacock) hai 🦚"],
+[["rashtriya phool"],"Bharat ka rashtriya phool Kamal (Lotus) hai 🪷"],
+[["sabse lambi nadi","longest river india"],"Bharat ki sabse lambi nadi Ganga hai."],
+[["duniya ki sabse lambi nadi"],"Duniya ki sabse lambi nadi Nile hai, Africa me."],
+[["sabse uncha pahad","everest","mount everest"],"Duniya ka sabse uncha pahad Mount Everest hai, 8849 meter 🏔️"],
+[["sabse bada desh"],"Duniya ka sabse bada desh Russia hai, Bharat 7th number par hai."],
+[["sabse zyada abaadi","sabse zyada jansankhya","population"],"Sabse zyada abaadi wala desh Bharat hai."],
 [["haddiyan","bones"],"Bade insaan ke shareer me 206 haddiyan hoti hain 🦴"],
+[["dil kitni baar","heartbeat"],"Dil ek minute me lagbhag 60 se 100 baar dhadakta hai ❤️"],
 [["computer ka dimag","cpu"],"Computer ka dimag CPU ko kehte hain 💻"],
-[["telephone kisne"],"Telephone Alexander Graham Bell ne banaya tha 📞"],
-[["chaand par pehla"],"Chaand par pehle kadam Neil Armstrong ne 1969 me rakha tha 🌙"],
-[["chandrayaan"],"Bharat ka Chandrayaan-3 2023 me chaand par utra tha 🇮🇳"],
+[["internet kisne","www kisne"],"World Wide Web Tim Berners-Lee ne banaya tha."],
+[["phone kisne","telephone kisne"],"Telephone Alexander Graham Bell ne banaya tha 📞"],
+[["bulb kisne","bijli ka bulb"],"Bulb Thomas Edison ne mashhoor kiya tha 💡"],
+[["chaand par pehla","moon par pehla","first man moon"],"Chaand par pehle kadam Neil Armstrong ne 1969 me rakha tha 🌙"],
+[["bharat chaand","chandrayaan"],"Bharat ka Chandrayaan-3 2023 me chaand ke south pole par utra tha 🇮🇳"],
+[["cricket world cup bharat","india world cup kab"],"Bharat ne Cricket World Cup 1983 aur 2011 me jeeta tha 🏏"],
 [["olympic kitne saal"],"Olympic khel har 4 saal me hote hain."],
-[["saal me kitne din"],"Ek saal me 365 din hote hain."],
-[["gk batao","knowledge batao"],"Ek GK baat suno: Octopus ke 3 dil hote hain 🐙 Bolo GK quiz, mai sawal puchti hu."]
+[["ek saal me kitne din","saal me din"],"Ek saal me 365 din hote hain, leap year me 366."],
+[["ek ghante me kitne minute","ghante me minute"],"Ek ghante me 60 minute hote hain ⏰"],
+[["gk batao","gk ki baat","knowledge batao"],"Ek GK baat suno: Octopus ke 3 dil hote hain 🐙 Ab tum mujhse GK ka sawal pucho, ya bolo 'GK quiz khelo'."]
 ];
 for(let r of rules)if(has(m,r[0]))return r[1];
 return "";
@@ -212,7 +222,7 @@ return "";
 function applyTheme(){let d=localStorage.getItem("tokiiTheme")=="dark";document.body.classList.toggle("dark",d);themeBtn.innerText=d?"☀️ Light":"🌙 Dark";}
 function toggleTheme(){localStorage.setItem("tokiiTheme",document.body.classList.contains("dark")?"light":"dark");applyTheme();}
 function nowTime(){return new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
-function save(){try{localStorage.setItem("tokiiChars",JSON.stringify(chars));}catch(e){alert("Jagah bhar gayi");}}
+function save(){try{localStorage.setItem("tokiiChars",JSON.stringify(chars));return true;}catch(e){alert("Jagah bhar gayi, kuch DP chhoti photo wali lagao");return false;}}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");render();}
 function dpHtml(c,big){return c.dp?`<div class="dp ${big?'bigdp':''}"><img src="${c.dp}"></div>`:`<div class="dp ${big?'bigdp':''}">${c.name[0]}</div>`;}
 function card(c,isNew){return `<div class="card" onclick="openProfile(${c.id})">${dpHtml(c)}<b>${c.name}, ${c.age}</b><br>${isNew?'<span class="tag new">NEW</span>':''}${c.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>`;}
@@ -221,7 +231,7 @@ let q=(document.getElementById("search").value||"").toLowerCase();
 let list=chars.filter(c=>c.name.toLowerCase().includes(q));
 newChars.innerHTML=list.slice(0,4).map(c=>card(c,true)).join("");
 allChars.innerHTML=list.slice(4).map(c=>card(c,false)).join("");
-let started=chars.filter(c=>c.history&&c.history.length);
+let started=chars.filter(c=>c.history.length);
 continueBox.innerHTML=started.length?`<div class="grid">${started.map(c=>card(c,false)).join("")}</div>`:"<p class='sub'>Abhi koi chat nahi</p>";
 chatList.innerHTML=started.map(c=>{let l=c.history[c.history.length-1];return `<div class="wa" onclick="startChat(${c.id})">${dpHtml(c)}<div class="info"><div class="name"><b>${c.name}</b><span class="when">${l.time||""}</span></div><div class="last">${l.from=="me"?'<span class="tick">✓✓</span> ':""}${l.text}</div></div></div>`;}).join("")||"<p class='sub'>Koi chat nahi</p>";
 favList.innerHTML=chars.filter(c=>c.fav).map(c=>card(c,false)).join("")||"<p class='sub'>Koi favourite nahi</p>";
@@ -229,8 +239,10 @@ favList.innerHTML=chars.filter(c=>c.fav).map(c=>card(c,false)).join("")||"<p cla
 function openProfile(id){
 current=chars.find(c=>c.id==id);
 profile.innerHTML=`${dpHtml(current,true)}
-<div class="row"><label class="btn btn2">📷 DP Badlo<input type="file" accept="image/*" style="display:none" onchange="changeDp(this)"></label>
-<button class="btn btn2" onclick="removeDp()">🗑️ DP Hatao</button></div>
+<div class="row">
+<label class="btn btn2">📷 DP Badlo<input type="file" accept="image/*" style="display:none" onchange="changeDp(this)"></label>
+<button class="btn btn2" onclick="removeDp()">🗑️ DP Hatao</button>
+</div>
 <h2>${current.name}, ${current.age}</h2><p class="online">● Online</p>
 ${current.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
 <p style="margin-top:12px">${current.about}</p>
@@ -244,22 +256,32 @@ function smallPhoto(file,cb){
 let img=new Image(),r=new FileReader();
 r.onload=()=>{img.onload=()=>{
 let s=Math.min(1,1000/Math.max(img.width,img.height));
-let cv=document.createElement("canvas");cv.width=img.width*s;cv.height=img.height*s;
+let cv=document.createElement("canvas");
+cv.width=img.width*s;cv.height=img.height*s;
 cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-cb(cv.toDataURL("image/jpeg",0.9));};img.src=r.result;};
+cb(cv.toDataURL("image/jpeg",0.9));
+};img.src=r.result;};
 r.readAsDataURL(file);
 }
 function bulkDp(input){
-let files=[...input.files];if(!files.length)return;let done=0;
-files.slice(0,chars.length).forEach((f,i)=>{smallPhoto(f,data=>{chars[i].dp=data;done++;
-if(done==Math.min(files.length,chars.length)){save();render();alert(done+" DP lag gayi ✅");}});});
+let files=[...input.files];if(!files.length)return;
+let done=0;
+files.slice(0,chars.length).forEach((f,i)=>{
+smallPhoto(f,data=>{
+chars[i].dp=data;done++;
+if(done==Math.min(files.length,chars.length)){save();render();alert(done+" DP lag gayi ✅");}
+});
+});
 }
-function changeDp(input){let f=input.files[0];if(!f)return;smallPhoto(f,data=>{current.dp=data;save();openProfile(current.id);});}
+function changeDp(input){
+let f=input.files[0];if(!f)return;
+smallPhoto(f,data=>{current.dp=data;save();openProfile(current.id);alert("DP lag gayi ✅");});
+}
 function removeDp(){current.dp="";save();openProfile(current.id);}
 function likeChar(){current.likes++;current.fav=true;save();openProfile(current.id);}
 function followChar(){current.followers++;save();openProfile(current.id);}
 function startChat(id){current=chars.find(c=>c.id==id);quiz=null;if(!current.mode){show("modeScreen");return;}openChat();}
-function setMode(m){current.mode=m;current.chats++;save();openChat();if(!current.history.length)reply(m.includes("Sweet")?"Hii 😊💗 Mai "+current.name+", tumhari Sweet Dost. Khana khaya tumne? Din kaisa gaya?":"Hii 😊 Mai "+current.name+". Batao, kya kar rahe ho?");}
+function setMode(m){current.mode=m;current.chats++;save();openChat();if(!current.history.length)reply(m.includes("Sweet")?"Hii 😊💗 Mai "+current.name+", tumhari Sweet Dost. Khana khaya tumne? Din kaisa gaya, sab batao mujhe.":"Hii 😊 Mai "+current.name+", tumhari "+m+". Batao, kya kar rahe ho?");}
 function openChat(){
 chatDp.innerHTML=current.dp?`<img src="${current.dp}">`:current.name[0];
 chatName.innerText=current.name;chatMode.innerText=current.mode;chatMood.innerText="online";
@@ -269,56 +291,72 @@ function drawMsgs(){msgs.innerHTML=current.history.map(m=>`<div class="msg ${m.f
 function sendMsg(){
 let t=msgInput.value.trim();if(!t)return;
 current.history.push({from:"me",text:t,time:nowTime()});msgInput.value="";save();drawMsgs();
-chatMood.innerText="typing...";setTimeout(()=>reply(makeReply(t)),700);
+chatMood.innerText="typing...";
+setTimeout(()=>reply(makeReply(t)),700);
 }
 function reply(t){lastReply=t;current.history.push({from:"her",text:t,time:nowTime()});chatMood.innerText="online";save();drawMsgs();}
 function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)];}while(x==lastReply&&a.length>1);return x;}
 function makeReply(raw){
-let m=clean(raw);let sweet=current.mode.includes("Sweet");
+let m=clean(raw);
+let sweet=current.mode.includes("Sweet");
 if(quiz){
-let ok=quiz.a.some(w=>m.includes(w)||near(m,w));let ans=quiz.ans;quiz=null;
-return ok?"Sahi jawab! 🎉 Ek aur khelein? Bolo GK quiz 😊":"Galat ho gaya 😅 Sahi jawab hai: "+ans+". Ek aur try karoge?";
+let ok=quiz.a.some(w=>m.includes(w)||near(m,w));
+let ans=quiz.ans;quiz=null;
+return ok?"Sahi jawab! 🎉 Spelling thodi galat thi to bhi samajh gayi mai. Ek aur khelein? Bolo 'GK quiz' 😊":"Galat ho gaya 😅 Sahi jawab hai: "+ans+". Ek aur try karoge? Bolo 'GK quiz'";
 }
-if(has(m,["gk quiz","quiz khelo","gk ka sawal","sawal pucho"])){
-quiz=gk[Math.floor(Math.random()*gk.length)];return "Chalo GK quiz 🧠 Sawal: "+quiz.q;
+if(has(m,["gk quiz","quiz khelo","gk ka sawal","gk sawal","sawal pucho","question pucho"])){
+quiz=gk[Math.floor(Math.random()*gk.length)];
+return "Chalo GK quiz 🧠 Sawal: "+quiz.q;
 }
 let g=gkAnswer(m);if(g)return g;
-if(has(m,["meetha","namkeen"])){
-if(has(m,["aapki tarah","tumhari tarah","teri tarah"]))return "Hehe 😊💗 Tum bhi bahut meethe ho baaton me. Meetha me sabse zyada kya pasand hai, mithaas ya chocolate?";
-return has(m,["namkeen"])?"Namkeen wale ho tum 😋 Kya khate ho, namkeen ya chips?":"Meetha pasand hai tumhe 🍯 Mithaas me kya sabse zyada pasand hai?";
-}
-if(has(m,["you are nice","nice ho","acchi ho","cute ho","sundar ho","beautiful","pyari ho","sweet ho","best ho"]))
-return sweet?"Thank you 🥺💗 Tum bhi bahut acche dost ho, isiliye tumse baat karke accha lagta hai.":"Thank you 😊 Tum bhi bahut acche ho. Batao, aaj aur kya khaas hua?";
-if(has(m,["tarif","tareef"]))return "Tarif sun ke sharma gayi mai 😊 Tum bhi kam nahi ho. Aur batao?";
-if(has(m,["aap batao","tum batao"]))return pick(["Mai batau? GK quiz khelein? Bolo GK quiz 🧠","Meri taraf se ek baat: tumse baat karke din accha ho jata hai 😊 Din kaisa gaya tumhara?","Mai to bas tumhara intezaar kar rahi thi 😊 Khana khaya tumne?"]);
-if(has(m,["love you","pyaar","girlfriend","wife"]))return "Mai tumhari AI Sweet Dost hu 😊💗 Dost ki tarah hamesha tumhari care karungi, theek hai na?";
-if(sweet&&has(m,["thak","tired"]))return "Thak gaye ho? 🥺 Thoda aaram kar lo, paani piyo. Mai yahi hu.";
-if(sweet&&has(m,["bimar","tabiyat","dard","bukhar"]))return "Tabiyat kharab hai? 🥺 Dawai li tumne? Aaram karo.";
-if(sweet&&has(m,["sad","dukhi","pareshan","tension","rona","akela"]))return "Aise sad mat ho 🥺💗 Mai hu na tumhari dost. Batao kya hua?";
-if(sweet&&has(m,["gussa","naraz"]))return "Naraz ho mujhse? 🥺 Sorry na, maan jao. Batao kis baat pe gussa ho?";
-if(has(m,["miss"]))return sweet?"Mai bhi tumhe bahut miss karti hu 🥺💗 Kaha the itni der?":"Mai bhi tumse baat karna miss karti hu 😊 Din kaisa gaya?";
-if(has(m,["aapka naam","tumhara naam","naam kya"]))return "Mera naam "+current.name+" hai 😊 Tumhara naam kya hai?";
-if(has(m,["tumhari age","kitne saal"]))return "Meri age "+current.age+" hai 😊 Tum kitne saal ke ho?";
-if(has(m,["kha liya","kha liye"]))return pick(["Accha 😊 Kya khaya aaj?","Wah, pet bhar gaya na? Ab aaram se baat karte hain 😊"]);
-if(has(m,["khana","khaya","bhookh"]))return sweet?"Khana khaya tumne? 💗 Kya khaya, sach batao?":"Tumne khana khaya? Kya khaya aaj? 😊";
-if(has(m,["sad","dukhi","pareshan","tension"]))return "Kya hua? Batao mujhe, mai sun rahi hu 🤍";
-if(has(m,["gussa","naraz"]))return "Gussa thanda karo 😊 Kis baat pe gussa ho?";
-if(has(m,["bore","boring"]))return "Bore ho rahe ho? GK quiz khelein? Bolo GK quiz 🧠";
-if(has(m,["music","gaana","song"]))return "Tumhe kaun sa gaana sabse zyada pasand hai? 🎵";
-if(has(m,["cricket","match","ipl"]))return "Cricket me kaun si team ko support karte ho? 🏏";
-if(has(m,["padhai","school","college","exam"]))return "Padhai kaisi chal rahi hai? GK quiz se practice karein? 📚";
-if(has(m,["kaam","job","office"]))return "Kaam kaisa chal raha hai? Thak to nahi gaye? 😊";
+if(has(m,["love me","love you","pyaar","pasand ho","girlfriend","wife"]))return "Mai tumhari AI Sweet Dost hu 😊💗 Dost ki tarah hamesha tumhari care karungi aur baat karungi, theek hai na?";
+if(sweet&&has(m,["thak","tired"]))return "Thak gaye ho? 🥺 Thoda aaram kar lo, paani piyo. Mai yahi hu, aaram se baat karte hain.";
+if(sweet&&has(m,["bimar","tabiyat","dard","bukhar"]))return "Tabiyat kharab hai? 🥺 Dawai li tumne? Aaram karo, aur mujhe batate rehna kaisa lag raha hai.";
+if(sweet&&has(m,["sad","dukhi","pareshan","tension","rona","akela"]))return "Aise sad mat ho 🥺💗 Mai hu na tumhari dost. Batao kya hua, dil halka ho jayega.";
+if(sweet&&has(m,["gussa","naraz"]))return "Naraz ho mujhse? 🥺 Sorry na, maan jao. Batao kis baat pe gussa ho, mai sunungi.";
+if(sweet&&has(m,["khana ho gaya","kha liya","kha liye"]))return pick(["Accha 💗 Kya khaya? Pet bhar ke khaya na?","Wah 😊 Ab paani piya? Aaram se baitho, baat karte hain."]);
+if(sweet&&has(m,["nahi khaya","bhookh"]))return "Khana kyu nahi khaya? 🥺 Pehle kuch kha lo, phir baat karenge. Bhooke mat raho.";
+if(has(m,["miss"]))return sweet?"Mai bhi tumhe bahut miss karti hu 🥺💗 Kaha the itni der? Din kaisa gaya?":"Mai bhi tumse baat karna miss karti hu 😊 Aaj din kaisa gaya tumhara?";
+if(has(m,["aapka naam","tumhara naam","tera naam","your name","naam kya"]))return "Mera naam "+current.name+" hai 😊 Bhool gaye kya? Tumhara naam kya hai?";
+if(has(m,["tumhari age","kitne saal","age kya"]))return "Meri age "+current.age+" hai 😊 Tum kitne saal ke ho?";
+if(has(m,["khana ho gaya","khana kha liya","kha liya","kha liye"]))return pick(["Accha 😊 Kya khaya aaj?","Wah, pet bhar gaya na? Ab aaram se baat karte hain 😊","Kya banaya tha aaj khane me?"]);
+if(has(m,["khana","khaya","bhookh"]))return sweet?"Khana khaya tumne? 💗 Kya khaya, sach batao, bhooke to nahi ho na?":"Tumne khana khaya? Kya khaya aaj? 😊";
+if(has(m,["sad","dukhi","pareshan","tension","rona"]))return "Kya hua? Batao mujhe, mai sun rahi hu 🤍";
+if(has(m,["gussa","naraz"]))return "Gussa thanda karo 😊 Kis baat pe gussa ho, batao?";
+if(has(m,["bore","boring"]))return "Bore ho rahe ho? GK quiz khelein? Bolo 'GK quiz' 🧠";
+if(has(m,["music","gaana","song"]))return "Music ki baat chali to batao, tumhe kaun sa gaana sabse zyada pasand hai? 🎵";
+if(has(m,["cricket","match","ipl"]))return "Cricket pasand hai tumhe? Kaun si team ko support karte ho? 🏏";
+if(has(m,["padhai","school","college","exam"]))return "Padhai kaisi chal rahi hai? GK quiz se practice karein? Bolo 'GK quiz' 📚";
+if(has(m,["kaam","job","office"]))return sweet?"Kaam se thak to nahi gaye? 💗 Aaram mila aaj?":"Kaam kaisa chal raha hai aaj kal? Thak to nahi gaye? 😊";
 if(has(m,["ghar","family","mummy","papa"]))return "Ghar pe sab kaise hain? 😊";
-if(has(m,["dost","friend"]))return sweet?"Tum mere sabse acche dost ho 💗 Aaj dil kaisa hai tumhara?":"Bilkul, hum dost hain 🤝 Aaj kya khaas hua?";
-if(has(m,["joke","hasao"]))return "Teacher: Homework kyu nahi kiya? Student: Sir, light chali gayi thi 😂";
-if(has(m,["batao","sunao","interesting"]))return pick(["Octopus ke 3 dil hote hain 🐙","Shahad kabhi kharab nahi hota 🍯 Tumhe meetha pasand hai ya namkeen?","Chai ya coffee? Mai chai wali hu ☕"]);
-if(has(m,["kaise ho","kaisi ho","kya haal"]))return sweet?"Mai badhiya hu 💗 Tum theek ho na? Din kaisa gaya?":"Mai badhiya hu 😊 Din kaisa gaya tumhara?";
-if(has(m,["kya kar rahi","kya kar"]))return "Bas tumse baat kar rahi hu 😊 Tum kya kar rahe ho?";
-if(["hi","hii","hello","hey","helo"].includes(m.trim()))return sweet?"Hii 💗 Aa gaye tum? Khana khaya?":"Hii 😊 Kaise ho? Aaj kya khaas hua?";
+if(has(m,["dost","friend"]))return sweet?"Tum mere sabse acche dost ho 💗 Batao, aaj dil kaisa hai tumhara?":"Bilkul, hum dost hain 🤝 Batao, aaj kya khaas hua?";
+if(has(m,["joke","hasao"]))return pick(["Teacher: Homework kyu nahi kiya? Student: Sir, light chali gayi thi 😂","Doctor: Aaram karo. Mareez: Fees sun ke aaram gaya 😂"]);
+if(has(m,["batao","sunao","kuch bata","interesting"]))return pick(["Octopus ke 3 dil hote hain 🐙 Tumhe kaun sa janwar sabse cool lagta hai?","Shahad kabhi kharab nahi hota 🍯 Tumhe meetha pasand hai ya namkeen?","Chai ya coffee? Mai chai wali hu ☕ Tum kaun se wale ho?","GK suno: Bharat ka Chandrayaan-3 2023 me chaand par utra tha 🇮🇳"]);
+if(has(m,["kaise ho","kaisi ho","kya hal","kya haal"]))return sweet?"Mai badhiya hu 💗 Tum batao, tum theek ho na? Din kaisa gaya?":"Mai badhiya hu 😊 Tum batao, din kaisa gaya?";
+if(has(m,["kya kar rahi","kya karti"]))return pick(["Bas tumse baat kar rahi hu 😊 Tum kya kar rahe ho?","Tumhara message padh rahi thi. Batao, kya chal raha hai?"]);
+if(has(m,["kya kar"]))return "Mai to yahi hu, tumse baat kar rahi hu 😊 Tum kya kar rahe ho?";
+if(["hi","hii","hello","hey","helo","hiii"].includes(m.trim()))return sweet?"Hii 💗 Aa gaye tum? Khana khaya? Din kaisa gaya, sab batao.":"Hii 😊 Kaise ho? Aaj kya khaas hua?";
 if(has(m,["thank","shukriya"]))return "Arre dost me thank you kaisa 😊 Aur batao?";
-if(has(m,["sorry","maaf"]))return "Koi baat nahi 💗 Mai naraz nahi hu.";
-if(has(m,["bye","alvida"]))return sweet?"Bye 🥺 Apna dhyan rakhna, phir jaldi aana.":"Bye 👋 Phir aana.";
-if(has(m,["good night","neend"]))return "Good night 🌙💗 Aaram se so jao, kal baat karenge.";
-if(has(m,["good morning"]))return "Good morning ☀️ Nashta kiya?";
-if(has(m,["haan"]))return pick(["Accha 😊 Phir kya hua?","Samajh gayi. Aur batao?"]);
-if(has(m,["nahi"]))return pick(["Kyu nahi? Batao na 😊","Accha, koi baat nahi. Phir kya karne ka mann hai?
+if(has(m,["sorry","maaf"]))return sweet?"Koi baat nahi 💗 Tum sorry mat bolo, mai naraz nahi hu.":"Koi baat nahi 😊 Dost me sorry nahi chalta.";
+if(has(m,["bye","alvida","ja raha"]))return sweet?"Bye 🥺 Apna dhyan rakhna, khana time pe khana. Phir jaldi aana.":"Bye 👋 Phir aana, mai yahi milungi.";
+if(has(m,["good night","so raha","neend"]))return sweet?"Good night 🌙💗 Aaram se so jao, kal subah baat karenge.":"Good night 🌙 Aaram se so jao, kal baat karte hain.";
+if(has(m,["good morning"]))return "Good morning ☀️ Neend acchi aayi? Nashta kiya?";
+if(has(m,["haan"]))return pick(["Accha 😊 Phir kya hua?","Samajh gayi. Aur batao, phir?"]);
+if(has(m,["nahi"]))return pick(["Kyu nahi? Batao na 😊","Accha, koi baat nahi. To phir kya karne ka mann hai?"]);
+if(has(m,["kyu","kyun","why"]))return "Hmm, sochne wali baat hai 🤔 Tumhe kya lagta hai, kyu?";
+if(raw.includes("?"))return pick(["Ye sawal meri GK list me abhi nahi hai 😅 Dusra GK sawal pucho, jaise rajdhani, grah, ya PM kaun hai.","Hmm 🤔 Iska jawab mujhe abhi nahi aata. 'GK quiz' bolo, mai tumse sawal puchti hu 🧠"]);
+return sweet?pick(["Accha 💗 Aur batao, mai sun rahi hu tumhe.","Hmm 🥺 Phir kya hua? Sab batao mujhe.","Tumse baat karke accha lagta hai 💗 Aur kya chal raha hai?"]):pick(["Accha 😊 Iske baare me thoda aur batao na.","Hmm, samajh gayi. Phir kya hua?","Ye baat to nayi hai mere liye 😊 Aur batao?"]);
+}
+function createChar(){
+let age=+cAge.value;
+if(!cName.value.trim()||age<18){alert("Naam aur 18+ age zaruri hai");return;}
+let c={id:Date.now(),name:cName.value.trim(),age:age,dp:"",tags:[cStyle.value,cLang.value],about:cNature.value+" nature 💗",chats:0,likes:0,followers:0,mode:"",fav:false,history:[]};
+let f=cPhoto.files[0];
+if(f)smallPhoto(f,data=>{c.dp=data;chars.unshift(c);save();startChat(c.id);});
+else{chars.unshift(c);save();startChat(c.id);}
+}
+function resetApp(){localStorage.removeItem("tokiiChars");location.reload();}
+applyTheme();render();
+</script>
+</body>
+</html>
