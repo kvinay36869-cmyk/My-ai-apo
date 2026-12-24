@@ -22,7 +22,7 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 .bottom{position:absolute;bottom:0;left:0;right:0;height:65px;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;align-items:center}
 .bottom button{border:0;background:none;font-size:12px;cursor:pointer}
 .plus{width:52px;height:52px;border-radius:50%;background:#e91e63!important;color:#fff;font-size:28px!important;margin-top:-28px}
-.btn{width:100%;padding:15px;border:0;border-radius:16px;background:#e91e63;color:#fff;font-size:16px;margin-top:12px;cursor:pointer}
+.btn{width:100%;padding:15px;border:0;border-radius:16px;background:#e91e63;color:#fff;font-size:16px;margin-top:12px;cursor:pointer;display:block;text-align:center}
 .btn2{background:#f5f5f5;color:#111}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .chathead{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;padding-bottom:10px}
@@ -128,7 +128,9 @@ favList.innerHTML=chars.filter(c=>c.fav).map(c=>card(c,false)).join("")||"<p cla
 }
 function openProfile(id){
 current=chars.find(c=>c.id==id);
-profile.innerHTML=`${dpHtml(current,true)}<h2>${current.name}, ${current.age}</h2><p class="online">● Online</p>
+profile.innerHTML=`${dpHtml(current,true)}
+<label class="btn btn2">📷 DP Badlo<input type="file" accept="image/*" style="display:none" onchange="changeDp(this)"></label>
+<h2>${current.name}, ${current.age}</h2><p class="online">● Online</p>
 ${current.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
 <p style="margin-top:12px">${current.about}</p>
 <div class="stats"><div><b>${current.chats}</b><br>Chats</div><div><b>${current.likes}</b><br>Likes</div><div><b>${current.followers}</b><br>Followers</div></div>
@@ -136,6 +138,12 @@ ${current.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
 <button class="btn" onclick="startChat(${current.id})">Start Chat 💬</button>
 <p class="disclaimer">This is an AI character, not a real human</p>`;
 show("profile");
+}
+function changeDp(input){
+let f=input.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=()=>{current.dp=r.result;save();openProfile(current.id);};
+r.readAsDataURL(f);
 }
 function likeChar(){current.likes++;current.fav=true;save();openProfile(current.id);}
 function followChar(){current.followers++;save();openProfile(current.id);}
@@ -153,7 +161,7 @@ current.history.push({from:"me",text:t});msgInput.value="";save();drawMsgs();
 chatMood.innerText="Typing...";
 let rule=current.mode=="Just Friend"
 ?"Tum "+current.name+" ho, ek AI dost. Deep Mind mode hai: GK, padhai aur har sawal detail me samjhao, interesting example ke saath. Hinglish me jawab do, 3-4 line me. Sirf apna jawab likho."
-:"Tum "+current.name+" ho, ek AI dost, girlfriend nahi. Personality: "+current.tags.join(", ")+". About: "+current.about+" Hinglish me dost ki tarah jawab do, 2 line me. Sabse pehle user ki last baat ka seedha jawab do, topic mat badlo. Uske baad chaaho to ek interesting baat ya sawal jodo. Khali sunao na type jawab mat do. Sirf apna jawab likho.";
+:"Tum "+current.name+" ho, ek AI dost, girlfriend nahi. Personality: "+current.tags.join(", ")+". About: "+current.about+" Hinglish me dost ki tarah jawab do, 2 line me. Sabse pehle user ki last baat ka seedha jawab do, topic mat badlo. Uske baad chaaho to ek interesting baat ya sawal jodo. Sirf apna jawab likho.";
 let past=current.history.slice(-6).map(m=>(m.from=="me"?"User: ":"Tum: ")+m.text).join("\n");
 try{
 let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(rule+"\n"+past+"\nTum:"));
