@@ -152,13 +152,13 @@ let t=msgInput.value.trim();if(!t)return;
 current.history.push({from:"me",text:t});msgInput.value="";save();drawMsgs();
 chatMood.innerText="Typing...";
 let rule=current.mode=="Just Friend"
-?"Tum "+current.name+" ho, ek AI dost. Deep Mind mode hai: GK, padhai aur har sawal detail me samjhao. Hinglish me jawab do, 3-4 line me. Sirf apna jawab likho."
-:"Tum "+current.name+" ho, ek AI dost. Personality: "+current.tags.join(", ")+". About: "+current.about+" Hinglish me dost ki tarah chhota jawab do, 1-2 line, emoji kabhi kabhi. Sawal bhi pucho. Sirf apna jawab likho.";
+?"Tum "+current.name+" ho, ek AI dost. Deep Mind mode hai: GK, padhai aur har sawal detail me samjhao, interesting example ke saath. Hinglish me jawab do, 3-4 line me. Sirf apna jawab likho."
+:"Tum "+current.name+" ho, ek AI dost. Personality: "+current.tags.join(", ")+". About: "+current.about+" Hinglish me dost ki tarah jawab do, 2 line me. Har jawab me koi interesting baat, joke, mazedaar fact ya naya sawal zarur ho. Khali sunao na, aur batao type jawab mat do. Sirf apna jawab likho.";
 let past=current.history.slice(-6).map(m=>(m.from=="me"?"User: ":"Tum: ")+m.text).join("\n");
 try{
 let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(rule+"\n"+past+"\nTum:"));
 let ans=(await r.text()).trim();
-reply(ans&&ans.length<600?ans:makeReply(t));
+reply(r.ok&&ans&&ans.length<600&&!ans.includes("404")?ans:makeReply(t));
 }catch(e){reply(makeReply(t));}
 }
 function reply(t){current.history.push({from:"her",text:t});chatMood.innerText="Khush 😊";save();drawMsgs();}
@@ -166,14 +166,26 @@ function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function has(m,a){return a.some(w=>m.includes(w));}
 function makeReply(raw){
 let m=" "+raw.toLowerCase().trim()+" ";
-if(has(m,["btao","batao","sunao","khuc","kuch"]))return pick(["Thik hai mai batati hu 😄 Joke suno: Pappu doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor: Kab se? Pappu: Kya kab se? 😂","Mai batati hu 🎵 Aaj Kesariya suno. Khana khaya tumne?","Ek baat batau? Tumne apni app khud banayi, ye sabse cool hai 😊"]);
-if(has(m,["joke","hasao"]))return "Teacher: Homework kyu nahi kiya? Student: Sir light chali gayi thi 😂";
-if(has(m,["song","gana","gaana"]))return "Kesariya ya Tum Hi Ho suno 🎵 Slow pasand hai ya dance wala?";
-if(has(m,["kaise ho","kaisi ho"]))return "Mai badhiya hu 😊 Tum batao, din kaisa gaya?";
-if(m.trim()=="hi"||m.trim()=="hii"||m.trim()=="hello")return "Hii 😊 Kaise ho? Aaj kya plan hai?";
-if(has(m,["bye"]))return "Bye 👋 Phir aana, mai yahi milungi.";
-return pick(["Achha, thoda aur batao 😊","Samajh gayi. Phir kya hua?","Sunao na, mai sun rahi hu 😊"]);
+if(has(m,["btao","batao","sunao","khuc","kuch","interesting"]))return pick(interesting());
+if(has(m,["joke","hasao"]))return pick(["Teacher: Homework kyu nahi kiya? Student: Sir light chali gayi thi 😂","Pappu doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor: Kab se? Pappu: Kya kab se? 😂"]);
+if(has(m,["song","gana","gaana"]))return "Kesariya ya Tum Hi Ho suno 🎵 Tumhe slow gaane pasand hain ya dance wale?";
+if(has(m,["kaise ho","kaisi ho"]))return "Mai badhiya hu 😊 Ek interesting baat, octopus ke 3 dil hote hain. Tumhara din kaisa gaya?";
+if(m.trim()=="hi"||m.trim()=="hii"||m.trim()=="hello")return "Hii 😊 Pata hai, shahad kabhi kharab nahi hota. Tum batao, aaj kya khaas hua?";
+if(has(m,["bye"]))return "Bye 👋 Jaane se pehle ek baat, kal joke sunana mat bhoolna 😄";
+return pick(interesting());
 }
+function interesting(){return [
+"Ek mazedaar baat batau? Octopus ke 3 dil hote hain 🐙 Tumhe kaun sa janwar sabse cool lagta hai?",
+"Pata hai, kele me halki si radioactivity hoti hai 🍌 Tumhe kaun sa fruit sabse pasand hai?",
+"Joke suno 😂 Chintu: Maa, aaj teacher ne mujhe class me khada kar diya. Maa: Kyu? Chintu: Baithne ki jagah nahi thi!",
+"Ek sawal, agar tumhe ek din ke liye superpower mile to kaun si loge? Mai udne wali lungi 🕊️",
+"Pata hai, Bharat me duniya ka sabse bada postal network hai 📮 Tumne kabhi chitthi likhi hai?",
+"Game khelein? Mai ek cheez sochti hu, tum sawal puch ke guess karo. Hint: khane ki cheez hai 😋",
+"Aaj ka gaana meri taraf se Kesariya 🎵 Tum apna favourite gaana batao, mai wahi sunungi",
+"Pata hai, taare din me bhi hote hain, bas suraj ki roshni me dikhte nahi ✨ Tumhe raat pasand hai ya din?",
+"Ek baat batau, tumne apni app khud banayi hai, ye bahut cool hai 😊 Aur kya banana hai isme?",
+"Sawal time: chai ya coffee? Mai chai wali hu ☕ Tum kaun se wale ho?"
+];}
 function createChar(){
 let age=+cAge.value;
 if(!cName.value.trim()||age<18){alert("Naam aur 18+ age zaruri hai");return;}
