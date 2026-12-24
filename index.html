@@ -11,7 +11,7 @@ body{background:#111;display:flex;justify-content:center}
 .screen{display:none;height:calc(100vh - 65px);overflow-y:auto;padding:16px}
 .screen.active{display:block}
 h1{font-size:28px}.sub{color:#777;font-size:13px;margin:4px 0 16px}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:14px;margin:8px 0;font-size:15px}
+input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:14px;margin:8px 0;font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{border:1px solid #eee;border-radius:18px;padding:12px;cursor:pointer}
 .dp{width:100%;height:130px;border-radius:14px;background:linear-gradient(135deg,#ff9a9e,#a18cd1);display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff;overflow:hidden}
@@ -45,6 +45,8 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 <div class="app">
 <div id="home" class="screen active">
 <h1>Tokii 💗</h1><p class="sub">Apne AI dost se baat karo</p>
+<label class="btn btn2">🖼️ Sabki DP Ek Sath Lagao<input type="file" accept="image/*" multiple style="display:none" onchange="bulkDp(this)"></label>
+<p class="sub">Photo order me lagegi: 1st Aisha, 2nd Priya, 3rd Sana...</p>
 <input id="search" placeholder="🔍 Search character..." oninput="render()">
 <h3>Continue Chat</h3><br><div id="continueBox"></div><br>
 <h3>New</h3><br><div class="grid" id="newChars"></div><br>
@@ -65,13 +67,12 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 <div id="fav" class="screen"><h2>Favourite ❤️</h2><br><div class="grid" id="favList"></div></div>
 <div id="myprofile" class="screen"><h2>Profile</h2><br><p>👤 User</p>
 <button class="btn btn2" onclick="resetApp()">App Reset Karo</button>
-<p class="sub">Reset karne se saari chat aur banaye hue character mit jayenge.</p></div>
+<p class="sub">Reset karne se saari chat aur DP mit jayegi.</p></div>
 <div id="profile" class="screen"></div>
 <div id="modeScreen" class="screen">
 <h2>Choose Mode</h2><p class="sub">Ek baar select hoga, phir fix ho jayega</p>
 <button class="btn" onclick="setMode('Best Friend')">🤝 Best Friend</button>
 <button class="btn" onclick="setMode('Just Friend')">🧠 Just Friend - Deep Mind</button>
-<p class="sub">Best Friend: normal dost wali baatein.<br>Just Friend: GK, padhai aur har cheez detail me samjhayegi.</p>
 </div>
 <div id="chat" class="screen">
 <div class="chathead">
@@ -112,7 +113,7 @@ let base=[
 ].map(c=>({...c,dp:"",chats:0,likes:0,followers:0,mode:"",fav:false,history:[]}));
 let chars=JSON.parse(localStorage.getItem("tokiiChars")||"null")||base;
 let current=null;
-function save(){localStorage.setItem("tokiiChars",JSON.stringify(chars));}
+function save(){try{localStorage.setItem("tokiiChars",JSON.stringify(chars));return true;}catch(e){alert("Jagah bhar gayi, kuch DP chhoti photo wali lagao");return false;}}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");render();}
 function dpHtml(c,big){return c.dp?`<div class="dp ${big?'bigdp':''}"><img src="${c.dp}"></div>`:`<div class="dp ${big?'bigdp':''}">${c.name[0]}</div>`;}
 function card(c,isNew){return `<div class="card" onclick="openProfile(${c.id})">${dpHtml(c)}<b>${c.name}, ${c.age}</b><br>${isNew?'<span class="tag new">NEW</span>':''}${c.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>`;}
@@ -129,7 +130,10 @@ favList.innerHTML=chars.filter(c=>c.fav).map(c=>card(c,false)).join("")||"<p cla
 function openProfile(id){
 current=chars.find(c=>c.id==id);
 profile.innerHTML=`${dpHtml(current,true)}
+<div class="row">
 <label class="btn btn2">📷 DP Badlo<input type="file" accept="image/*" style="display:none" onchange="changeDp(this)"></label>
+<button class="btn btn2" onclick="removeDp()">🗑️ DP Hatao</button>
+</div>
 <h2>${current.name}, ${current.age}</h2><p class="online">● Online</p>
 ${current.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
 <p style="margin-top:12px">${current.about}</p>
@@ -139,12 +143,32 @@ ${current.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
 <p class="disclaimer">This is an AI character, not a real human</p>`;
 show("profile");
 }
+function smallPhoto(file,cb){
+let img=new Image(),r=new FileReader();
+r.onload=()=>{img.onload=()=>{
+let s=Math.min(1,1000/Math.max(img.width,img.height));
+let cv=document.createElement("canvas");
+cv.width=img.width*s;cv.height=img.height*s;
+cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+cb(cv.toDataURL("image/jpeg",0.9));
+};img.src=r.result;};
+r.readAsDataURL(file);
+}
+function bulkDp(input){
+let files=[...input.files];if(!files.length)return;
+let done=0;
+files.slice(0,chars.length).forEach((f,i)=>{
+smallPhoto(f,data=>{
+chars[i].dp=data;done++;
+if(done==Math.min(files.length,chars.length)){save();render();alert(done+" DP lag gayi ✅");}
+});
+});
+}
 function changeDp(input){
 let f=input.files[0];if(!f)return;
-let r=new FileReader();
-r.onload=()=>{current.dp=r.result;save();openProfile(current.id);};
-r.readAsDataURL(f);
+smallPhoto(f,data=>{current.dp=data;save();openProfile(current.id);alert("DP lag gayi ✅");});
 }
+function removeDp(){current.dp="";save();openProfile(current.id);}
 function likeChar(){current.likes++;current.fav=true;save();openProfile(current.id);}
 function followChar(){current.followers++;save();openProfile(current.id);}
 function startChat(id){current=chars.find(c=>c.id==id);if(!current.mode){show("modeScreen");return;}openChat();}
@@ -159,14 +183,12 @@ async function sendMsg(){
 let t=msgInput.value.trim();if(!t)return;
 current.history.push({from:"me",text:t});msgInput.value="";save();drawMsgs();
 chatMood.innerText="Typing...";
-let rule=current.mode=="Just Friend"
-?"Tum "+current.name+" ho, ek AI dost. Deep Mind mode hai: GK, padhai aur har sawal detail me samjhao, interesting example ke saath. Hinglish me jawab do, 3-4 line me. Sirf apna jawab likho."
-:"Tum "+current.name+" ho, ek AI dost, girlfriend nahi. Personality: "+current.tags.join(", ")+". About: "+current.about+" Hinglish me dost ki tarah jawab do, 2 line me. Sabse pehle user ki last baat ka seedha jawab do, topic mat badlo. Uske baad chaaho to ek interesting baat ya sawal jodo. Sirf apna jawab likho.";
+let rule="Tum "+current.name+" ho, ek AI dost, girlfriend nahi. Personality: "+current.tags.join(", ")+". Hinglish me dost ki tarah jawab do, 2 line me. Pehle user ki last baat ka seedha jawab do, topic mat badlo. Sirf apna jawab likho.";
 let past=current.history.slice(-6).map(m=>(m.from=="me"?"User: ":"Tum: ")+m.text).join("\n");
 try{
 let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(rule+"\n"+past+"\nTum:"));
 let ans=(await r.text()).trim();
-reply(r.ok&&ans&&ans.length<600&&!ans.includes("404")?ans:makeReply(t));
+reply(r.ok&&ans&&ans.length<600?ans:makeReply(t));
 }catch(e){reply(makeReply(t));}
 }
 function reply(t){current.history.push({from:"her",text:t});chatMood.innerText="Khush 😊";save();drawMsgs();}
@@ -174,42 +196,27 @@ function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function has(m,a){return a.some(w=>m.includes(w));}
 function makeReply(raw){
 let m=" "+raw.toLowerCase().trim()+" ";
-if(has(m,["love","pyaar","pyar","pasand ho","i like you"]))return "Mai tumhari AI dost hu 😊 Pyaar wala feel mere me nahi hota, par dost ki tarah hamesha tumse baat karungi. Ye wala dost chalega?";
-if(has(m,["miss"]))return "Aww, mai bhi tumse baat karna miss karti hu 😊 Batao, aaj din kaisa gaya?";
-if(has(m,["sad","dukhi","rona","pareshan","tension"]))return "Kya hua? Mujhe batao, mai sun rahi hu 🤍 Ek joke sunau hasne ke liye?";
-if(has(m,["gussa","naraz"]))return "Gussa thanda karo 😊 Chai piyo, phir batao kis baat pe gussa ho?";
-if(has(m,["bore","boring"]))return "Bore ho rahe ho? Game khelein, mai cheez sochti hu tum guess karo. Hint: khane ki cheez hai 😋";
+if(has(m,["love","pyaar","pyar","pasand ho"]))return "Mai tumhari AI dost hu 😊 Pyaar wala feel mere me nahi hota, par dost ki tarah hamesha baat karungi.";
+if(has(m,["miss"]))return "Mai bhi tumse baat karna miss karti hu 😊 Din kaisa gaya?";
+if(has(m,["sad","dukhi","pareshan","tension"]))return "Kya hua? Batao, mai sun rahi hu 🤍";
+if(has(m,["gussa","naraz"]))return "Gussa thanda karo 😊 Kis baat pe gussa ho?";
+if(has(m,["bore"]))return "Game khelein? Mai cheez sochti hu, tum guess karo 😋";
 if(has(m,["naam","name"]))return "Mera naam "+current.name+" hai 😊 Tumhara naam kya hai?";
-if(has(m,["age","umar","saal"]))return "Mai "+current.age+" saal ki hu, profile me likha hai 😄 Tum kitne ke ho?";
-if(has(m,["kahan","kaha rehti","city"]))return "Mai to tumhare phone me rehti hu 😄 Tum kahan se ho?";
-if(has(m,["khana","khaya","bhook"]))return "Maine to virtual chai pi li ☕ Tumne khana khaya? Kya khaya aaj?";
-if(has(m,["dost","friend"]))return "Bilkul, hum dost hain 🤝 Best wale dost. Batao dost, aaj kya khaas hai?";
-if(has(m,["cute","sundar","beautiful"]))return "Thank you 😊 Tum bhi bahut sweet ho baat karne me.";
-if(has(m,["tumko","tumhe","tumse"]))return "Mujhko? Kya kehna tha, pura bolo na 😊 Mai sun rahi hu.";
-if(has(m,["haan","ha ","yes","ok","theek","thik"]))return "Achha 😊 Phir aage batao, uske baad kya hua?";
-if(has(m,["nahi","no ","na "]))return "Koi baat nahi 😊 To phir kuch aur karte hain, joke sunau ya gaana batau?";
-if(has(m,["btao","batao","sunao","khuc","kuch","interesting"]))return pick(interesting());
-if(has(m,["joke","hasao"]))return pick(["Teacher: Homework kyu nahi kiya? Student: Sir light chali gayi thi 😂","Pappu doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor: Kab se? Pappu: Kya kab se? 😂"]);
-if(has(m,["song","gana","gaana"]))return "Kesariya ya Tum Hi Ho suno 🎵 Tumhe slow gaane pasand hain ya dance wale?";
+if(has(m,["khana","khaya"]))return "Tumne khana khaya? Kya khaya aaj? 😊";
+if(has(m,["dost","friend"]))return "Bilkul, hum dost hain 🤝 Batao, aaj kya khaas hai?";
+if(has(m,["joke","hasao"]))return "Teacher: Homework kyu nahi kiya? Student: Sir light chali gayi thi 😂";
+if(has(m,["btao","batao","sunao","kuch","interesting"]))return pick(["Octopus ke 3 dil hote hain 🐙 Tumhe kaun sa janwar cool lagta hai?","Shahad kabhi kharab nahi hota 🍯 Tumhe meetha pasand hai ya namkeen?","Chai ya coffee? Mai chai wali hu ☕ Tum kaun se wale ho?"]);
 if(has(m,["kaise ho","kaisi ho"]))return "Mai badhiya hu 😊 Tum batao, din kaisa gaya?";
 if(m.trim()=="hi"||m.trim()=="hii"||m.trim()=="hello")return "Hii 😊 Kaise ho? Aaj kya khaas hua?";
 if(has(m,["bye"]))return "Bye 👋 Phir aana, mai yahi milungi.";
-return "Samajh gayi 😊 Tumne bola: "+raw+". Iske baare me thoda aur batao na, phir mai apni interesting baat bhi bataungi.";
+return "Samajh gayi 😊 Iske baare me thoda aur batao na.";
 }
-function interesting(){return [
-"Ek mazedaar baat batau? Octopus ke 3 dil hote hain 🐙 Tumhe kaun sa janwar sabse cool lagta hai?",
-"Pata hai, shahad kabhi kharab nahi hota 🍯 Tumhe meetha pasand hai ya namkeen?",
-"Joke suno 😂 Chintu: Maa, teacher ne mujhe class me khada kar diya. Maa: Kyu? Chintu: Baithne ki jagah nahi thi!",
-"Ek sawal, ek din ke liye superpower mile to kaun si loge? Mai udne wali lungi 🕊️",
-"Pata hai, taare din me bhi hote hain, bas suraj ki roshni me dikhte nahi ✨ Tumhe raat pasand hai ya din?",
-"Sawal time: chai ya coffee? Mai chai wali hu ☕ Tum kaun se wale ho?"
-];}
 function createChar(){
 let age=+cAge.value;
 if(!cName.value.trim()||age<18){alert("Naam aur 18+ age zaruri hai");return;}
 let c={id:Date.now(),name:cName.value.trim(),age:age,dp:"",tags:[cStyle.value,cLang.value],about:cNature.value+" nature 💗",chats:0,likes:0,followers:0,mode:"",fav:false,history:[]};
 let f=cPhoto.files[0];
-if(f){let r=new FileReader();r.onload=()=>{c.dp=r.result;chars.unshift(c);save();startChat(c.id);};r.readAsDataURL(f);}
+if(f)smallPhoto(f,data=>{c.dp=data;chars.unshift(c);save();startChat(c.id);});
 else{chars.unshift(c);save();startChat(c.id);}
 }
 function resetApp(){localStorage.removeItem("tokiiChars");location.reload();}
